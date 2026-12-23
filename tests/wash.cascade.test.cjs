@@ -1203,6 +1203,15 @@ test('issue #105: the other plugin rule is read from its installed bundle, or re
 		'].join(", ");',
 		`const css = \`${scopedCall} {\n  ${block}\n}\`;`
 	].join('\n');
+	// Same bundle shape, the scope list as an argument: the count is a MEASUREMENT now
+	// (skin-center 0.4.13 ships 2 where 10.13.0 saw 3), so what the extractor may refuse
+	// is a scope that changed kind, never a scope that changed number.
+	const bundleWith = (scopes, block) => [
+		'const ACTIVE_VISUAL_SELECTOR = [',
+		...scopes.map((s) => `  "${s}",`),
+		'].join(", ");',
+		`const css = \`${scopedCall} {\n  ${block}\n}\`;`
+	].join('\n');
 	const write = (text) => {
 		const f = path.join(dir, 'client.js');
 		fs.writeFileSync(f, text, 'utf8');
@@ -1215,6 +1224,23 @@ test('issue #105: the other plugin rule is read from its installed bundle, or re
 		assert.match(rule.selector, /\[class\*="_fade"\]/, 'the selector is theirs, verbatim');
 		assert.match(rule.css, /background: none !important;/, 'the declaration block is theirs, verbatim');
 		assert.ok(rule.css.split('\n').length >= 4, 'and it is composed per scope, not once');
+
+		// A scope count that MOVES is measured, not refused — that is 0.4.13's real shape
+		// (2 html[…] prefixes where the 10.13.0 reading saw 3), and refusing it put the
+		// whole coexistence half of this gate out of service on a machine where nothing of
+		// ours had changed. What still has to be refused is a scope that changed KIND.
+		const twoScopes = pluginFadeRule({
+			DSH_SKIN_CENTER: write(bundleWith(
+				['html[data-dsh-skin]', 'html[data-dsh-custom-theme]:not([data-dsh-skin])'],
+				'background: none !important;'))
+		});
+		assert.equal(twoScopes.scopes.length, 2, 'the read scope list is what gets composed');
+		assert.equal(twoScopes.css.split('{')[0].split(',\n').length, 2, 'one selector per scope, no remembered count');
+		const bodyScoped = write(bundleWith(['html[data-dsh-skin]', 'body[data-dsh-skin]'], 'background: none !important;'));
+		assert.throws(() => pluginFadeRule({ DSH_SKIN_CENTER: bodyScoped }), /no longer all host-level html/,
+			'a body-level prefix reaches a different element — that is a different rule, so it is refused');
+		const single = write(bundleWith(['html[data-dsh-skin]'], 'background: none !important;'));
+		assert.equal(pluginFadeRule({ DSH_SKIN_CENTER: single }).scopes.length, 1, 'and one scope is still not a reason to stop measuring');
 
 		// Refusals, one piece at a time.
 		const devolved = write(bundle('background: none;'));
@@ -1364,6 +1390,19 @@ test('mutation: the side group is a CASCADE test, follows the host variable, and
 		return r.readings.find((x) => x.state === 'plain');
 	};
 	const base = buildFixture();
+	// 11.14.1: rc.3 moved the bled region's right edge to `calc(2px - var(…))` while our foot
+	// rule keeps the older zero-compensation form for the supported older host line. That
+	// difference is a MEASURED allowance, never a silent tolerance: name it, and prove the
+	// shipped sheet still follows the host variable. Mutations ③/④ below are the reverse
+	// legs — hard-code a px value and the right-edge claims redden by name.
+	assert.ok(Number.isFinite(base.rightCompensationPx) && base.rightCompensationPx >= 0 && base.rightCompensationPx < 16,
+		`the host's bled-region allowance must be a measured finite number, got ${base.rightCompensationPx}`);
+	assert.ok(/margin-right:\s*calc\(-1 \* var\(--dsh-sidebar-inline-padding, 12px\)\);/.test(base.material),
+		'the shipped foot rule must still follow the HOST variable — a literal here would desynchronise from the measured allowance');
+	if (base.rightCompensationPx > 0) {
+		assert.ok(new RegExp('calc\\(\\s*' + base.rightCompensationPx + 'px\\s*-\\s*var\\(').test(base.regionRightDeclaration || ''),
+			'the host rule must really declare the allowance the fixture publishes, not a number we typed');
+	}
 	assert.ok(base.hostFootRules.includes('.' + base.footClass),
 		`the shipped fixture must carry the host's own rule for the foot plane, got: ${base.hostFootRules.slice(0, 120)}`);
 	assert.ok(/--dsh-sidebar-inline-padding\s*:/.test(base.insetRootRule),
@@ -1389,23 +1428,37 @@ test('mutation: the side group is a CASCADE test, follows the host variable, and
 		'the canary reddens on its own, and the host-is-in-play leg stays green because the host block really is loaded');
 
 	// ③ and ④ are the pair that separates a RELATIONAL claim from a typed literal. The host owns
-	//    `--dsh-sidebar-inline-padding`; our rule reads it. If the gate were comparing to the
-	//    string "-12px", it would stay green while the host moves to 9px and our plane silently
-	//    3px out of date — so: move the HOST's value and require green (both sides follow), then
-	//    hard-code OURS and require red (the drift the relational form exists to catch).
-	const hostMoves = { ...base, insetRootRule: base.insetRootRule.replace('--dsh-sidebar-inline-padding:12px', '--dsh-sidebar-inline-padding:9px') };
+	//    `--dsh-sidebar-inline-padding`; our rule reads it. If the gate were comparing to a
+	//    typed literal, it would stay green while the host moves to another value and our
+	//    plane silently falls out of date — so: move the HOST's value and require green (both
+	//    sides follow), then hard-code OURS and require red (the drift the relational form
+	//    exists to catch).
+	// The host's inset is NOT a constant: 0.2.1-rc.5 declared 12px, 0.2.2-rc.1 declares
+	// 8px. Anchoring the mutation to a typed literal turned it into a NO-OP the moment the
+	// host moved (measured: `assert.notEqual` reddened with expected === actual). Read the
+	// value out of the fixture instead, so the mutation stays live across host upgrades.
+	const insetDecl = base.insetRootRule.match(/--dsh-sidebar-inline-padding\s*:\s*(\d+)px/);
+	assert.ok(insetDecl, 'the fixture must declare a numeric px inset the mutation can move');
+	const hostPx = Number(insetDecl[1]);
+	const movedPx = hostPx + 1;
+	const hostMoves = {
+		...base,
+		insetRootRule: base.insetRootRule.replace(insetDecl[0], insetDecl[0].replace(`${hostPx}px`, `${movedPx}px`))
+	};
 	assert.notEqual(hostMoves.insetRootRule, base.insetRootRule, 'mutation ③ has to change the host declaration');
 	const moved = plainOf(hostMoves);
-	assert.equal(moved.insetVarOnFoot, '9px', `the foot box must read the HOST value, got ${moved.insetVarOnFoot}`);
-	assert.equal(moved.footMarginRight, '-9px', 'our rule follows the host variable');
+	assert.equal(moved.insetVarOnFoot, `${movedPx}px`, `the foot box must read the HOST value, got ${moved.insetVarOnFoot}`);
+	assert.equal(moved.footMarginRight, `-${movedPx}px`, 'our rule follows the host variable');
 	assert.deepEqual(redIds(hostMoves), [],
 		'when the host moves its inset, our claims must ALL stay green — a check that reddens here is comparing to a literal we typed, not to the host');
 
-	const hardcoded = { ...hostMoves, material: base.material.replace('margin-right: calc(-1 * var(--dsh-sidebar-inline-padding, 12px));', 'margin-right: -12px;') };
+	// Hard-code OUR side to the value the host used BEFORE it moved: the drift is then
+	// guaranteed observable whatever the host's current inset happens to be.
+	const hardcoded = { ...hostMoves, material: base.material.replace('margin-right: calc(-1 * var(--dsh-sidebar-inline-padding, 12px));', `margin-right: -${hostPx}px;`) };
 	assert.notEqual(hardcoded.material, base.material, 'mutation ④ has to change the sheet');
 	assert.deepEqual(redIds(hardcoded),
 		['side-padding-compensates-inset', 'side-plane-aligns-right', 'side-plane-flush-with-host-region'],
-		'a hard-coded -12px while the host says 9px must redden exactly the right-edge claims — this is the drift the relational form catches and the literal form never would');
+		`a hard-coded -${hostPx}px while the host says ${movedPx}px must redden exactly the right-edge claims — this is the drift the relational form catches and the literal form never would`);
 
 	// ⑤ the padding pair, made observable the same way: it has no reading of its own in the
 	//    first version, so deleting it changed nothing the gate could see.
@@ -1491,9 +1544,10 @@ test('the flush claim is an observation about two boxes, and refuses a page wher
 	// green" quietly becomes "some check somewhere is green".
 	const flush = WASH_CHECKS.find((c) => c.id === 'side-plane-flush-with-host-region');
 	assert.ok(flush, 'the flush claim must still be registered in WASH_CHECKS');
-	const box = (foot, region) => ({
+	const box = (foot, region, allowance = 0) => ({
 		footRectLeft: foot[0], footRectRight: foot[1], regionRectLeft: region[0], regionRectRight: region[1],
 		footMarginLeft: foot[2], footMarginRight: foot[3], regionMarginLeft: region[2], regionMarginRight: region[3],
+		regionRightCompensation: allowance,
 	});
 	const aligned = box(['16px', '746px', '-4px', '-12px'], ['16px', '746px', '-4px', '-12px']);
 	const bothGone = box(['MISSING', 'MISSING', 'MISSING', 'MISSING'], ['MISSING', 'MISSING', 'MISSING', 'MISSING']);
@@ -1503,6 +1557,19 @@ test('the flush claim is an observation about two boxes, and refuses a page wher
 	assert.equal(flush.ok(bothGone), false, 'double absence must NOT satisfy a claim about flush edges');
 	assert.equal(flush.ok(onlyRegion), false, 'a missing comparison box must not be read as "nothing to check"');
 	assert.equal(flush.ok(drift), false, 'a 4px difference in the right edge is the defect this check exists for');
+	// 11.14.1 / DSH 0.2.2-rc.3: the host leaves a 2px scrollbar allowance in its bled
+	// region. The claim is no longer "the two right edges are identical" — it is "they differ
+	// by exactly the allowance the host declared". Both directions must still be able to fail.
+	const rc3 = box(['12px', '416px', '-4px', '-8px'], ['12px', '414px', '-4px', '-6px'], 2);
+	assert.equal(flush.ok(rc3), true, 'control: rc.3\'s measured 2px allowance must pass');
+	assert.equal(flush.ok({ ...rc3, regionRightCompensation: 1 }), false,
+		'a stale allowance reading must redden — the number is a measurement, not a tolerance');
+	assert.equal(flush.ok({ ...rc3, footRectRight: '415px' }), false,
+		'a foot edge that stops following the host variable must redden even with the allowance declared');
+	assert.equal(flush.ok({ ...rc3, regionRightCompensation: undefined }), false,
+		'a page that never samples the allowance must not pass');
+	assert.equal(flush.ok({ ...rc3, regionRightCompensation: 99 }), false,
+		'an implausible allowance must be refused rather than used as a free tolerance');
 	// And the same hole exists on the relational right-edge claim: an empty variable reading
 	// must not be treated as a pass.
 	const right = WASH_CHECKS.find((c) => c.id === 'side-plane-aligns-right');

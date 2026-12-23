@@ -6,6 +6,13 @@
 
 # dsh-dream-skin 🔮
 
+[![npm](https://img.shields.io/npm/v/dsh-dream-skin.svg?style=for-the-badge&logo=npm&logoColor=white&label=dsh-dream-skin&color=cb3837)](https://www.npmjs.com/package/dsh-dream-skin)
+[![downloads / month](https://img.shields.io/npm/dm/dsh-dream-skin.svg?style=for-the-badge&label=installs%2Fmo&color=0a6aa1)](https://www.npmjs.com/package/dsh-dream-skin)
+![DSH hosts: Web | Desktop](https://img.shields.io/badge/DSH_hosts-Web%20%7C%20Desktop-6f5bd0?style=for-the-badge)
+![8 original themes](https://img.shields.io/badge/8%20original-themes-f08a5a?style=for-the-badge)
+![8 languages](https://img.shields.io/badge/8-languages-2fa37a?style=for-the-badge)
+[![license MIT](https://img.shields.io/npm/l/dsh-dream-skin.svg?style=for-the-badge&label=MIT&color=888)](https://gitcode.com/LLLAAAAA/dsh-dream-skin/blob/main/LICENSE)
+
 **DeepSeek Harness に、落ち着いて澄んだ、質感のある「顔」を。**
 
 ネイティブ・スキニング · 壁紙 · アクセントカラー · 共有可能なテーマパック — DSH 公式の `--dsw-*` トークンシステムだけで構築した、エレガントな実装です。一度インストールすれば、ずっと使い続けられます。
@@ -38,34 +45,36 @@
 
 ---
 
-## 📸 スクリーンショット
+## 📸 画面プレビュー
 
-> モックアップではなく実際のスクリーンショットです。左：スキン適用後の DSH。右：設定内の専用 **个性化皮肤** セクション。
+> トップ画像は **宿主既定の弥散光壁紙** 上の DeepSeek Harness Desktop の新規セッション実機スクリーンショットです（0.2.2-rc.3、2026-11-14 撮影。私的なワークスペース名を含むサイドバーをトリミング。合成・レタッチは一切なし）。以前のトップ画像は旧出厂壁紙の人物写真を含み、GitCode が内容によりプレビューを拒否しました（`raw/main` 302 → `cannot_preview.svg`）が、撤下済みです。こちらは人物を含まない実機直出で、`raw/main` は `200 image/png`、リポジトリのファイルとバイト単位で一致します。下は設定の **テーマ / 外観** セクション、8 種類の配色カードは次の節にあります。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/preview.png" alt="DSH skin preview" width="46%"/>
-  &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/settings.png" alt="Theme section in settings" width="46%"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/hero-default-wallpaper.png" alt="宿主既定の弥散光壁紙上の実機スクリーンショット" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/settings.png" alt="Theme section in settings" width="72%"/>
 </p>
 
 ---
 
 ## 🎨 方法 #1：プリセットスキン 8種（Mirage シリーズ）
 
-> **箱から出してすぐエレガント。** **設定 → 个性化皮肤** でワンクリック切替。下の 8 スキンは、各スキンの**実トークン + 専用の diffused-glow 背景**から生成しています — 見たままが得られます。クリックで拡大して、素材の細部をご確認ください。
+> **箱から出してすぐエレガント。** **設定 → テーマ / 外観** でワンクリック切替。下の 8 スキンは、各スキンの**実トークン + 専用の diffused-glow 背景**から生成しています — 見たままが得られます。クリックで拡大して、素材の細部をご確認ください。
 
 <table>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ 深静ブルー<br/><sub>落ち着いた深い藍色、控えめで静か</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 オーロラティール<br/><sub>澄んだ半透明のクールなティール、自然な冷色</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 星雲パープル<br/><sub>深く拡散した青紫、霞がかってミステリアス</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 余炎アンバー<br/><sub>温かみのある控えめな琥珀色</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ 深静ブルー<br/><sub>落ち着いた深い藍色、控えめで静か</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 オーロラティール<br/><sub>澄んだ半透明のクールなティール、自然な冷色</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 星雲パープル<br/><sub>深く拡散した青紫、霞がかってミステリアス</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 余炎アンバー<br/><sub>温かみのある控えめな琥珀色</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 ミッドナイトブラック<br/><sub>ミニマルな純黒、没入感のある OLED</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS フラット<br/><sub>ミニマルなフラットホワイト、iOS システムグレー + 控えめなブルー</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 クリアブライト<br/><sub>明るくすっきりしたガラス質感、半透明 + ぼかし</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 マテリアルピンク<br/><sub>明るく鮮やかなピンク、Google Material のフラットカラー</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 ミッドナイトブラック<br/><sub>ミニマルな純黒、没入感のある OLED</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS フラット<br/><sub>ミニマルなフラットホワイト、iOS システムグレー + 控えめなブルー</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 クリアブライト<br/><sub>明るくすっきりしたガラス質感、半透明 + ぼかし</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 マテリアルピンク<br/><sub>明るく鮮やかなピンク、Google Material のフラットカラー</sub></td>
   </tr>
 </table>
 
@@ -85,6 +94,7 @@
 | 🪟 **ポップアップの不透明度** | ドロップダウン / オーバーレイ / ダイアログの下部塗りの透明度を調整するスライダー。設定は永続化されます。ポップアップ背景トークンで塗られた面（設定、プラグイン管理、軌跡のツールチップ、カード形の浮層）は共通で可読性の下限（不透明度 92%、テーマ自身エレベーション面）を保ち、メニューとスクリーンの両系統は引き続き全範囲です |
 | 🧩 **ローカルパックライブラリ** | インポートしたパックを一箇所に集約。**適用 / お気に入り / 削除** をワンクリックで |
 | 🎲 **おまかせ（Surprise me）** | ランダムに別のテーマへ切り替え。お気に入りに **スター** を付けると素早く切り替え |
+| 🧹 **設定を出荷状態に戻す（11.4.0）** | 「読み込みと書き出し」ブロックの一番下、二段階確認（もう一度押すか、キャンセルできる）。**設定項目**をすべて戻します（スライダー、スイッチ、スキン、アクセント、マテリアル、壁紙の数値）、**壁紙リンク自体も出荷時の画像（Bing 毎日）に戻ります**。**導入したテーマパック、お気に入り、壁紙フォルダ、ローテーション URL はそのまま残ります** —— それはあなたのコンテンツであって「既定値」ではないため |
 | ✅ **検証 + ロールバック** | パックのインポート時に形式 / 必須トークン / 色の妥当性を検証。失敗や削除時も安全にフォールバック |
 
 > すべてプリセットの上にレイヤーされます。**ワンクリックでオン/オフを切り替え、DSH 標準の外観にワンクリックで復元できます** — 気軽に試してください。壊れる心配はありません。
@@ -95,7 +105,7 @@
 
 **この一文を DSH にコピーするだけで、すべてをインストールしてくれます：**
 
-> dsh-dream-skin スキンプラグイン（https://github.com/RevolutionLA/dsh-dream-skin、または npm パッケージ `dsh-dream-skin`）をインストールしてください。その後、DSH Web の再起動方法を教えてください。
+> dsh-dream-skin スキンプラグイン（[GitCode リポジトリ](https://gitcode.com/LLLAAAAA/dsh-dream-skin)、または npm パッケージ `dsh-dream-skin`）をインストールしてください。その後、DSH Web の再起動方法を教えてください。
 
 CLI がお好みなら、コマンド1つで：
 
@@ -138,19 +148,23 @@ dsh plugin --profile web add dsh-dream-skin && dsh web
 
 | 機能 | 説明 |
 |------------|-------------|
-| 🎨 **プリセット8種を同梱（Mirage）** | **設定 → 个性化皮肤** で即座に切り替え、ライト & ダーク対応 |
+| 🎨 **プリセット8種を同梱（Mirage）** | **設定 → テーマ / 外観** で即座に切り替え、ライト & ダーク対応 |
 | 🖼️ **カスタム壁紙** | ローカル画像を選択（自動圧縮 ≤2MB）、**不透明度 / ぼかし** を調整 |
 | 🧊 **ガラス素材（すりガラス / リキッド）** | ワンクリックでガラスの質感を切替。透明度スライダーは**右ほど透け**、ぼかしは壁紙とガラス面をまとめて調整 |
+| 🪫 **低電力モード** | 設定 → ガラス効果のチェック一つで、すべてのガラスぼかしと壁紙ぼかしを切り、大きめの半透明面をフラットに塗ります。ウィンドウを二つ開くとコマ落ちする / GPU 使用率が高い機械向けのスイッチ（issue #110）。**三状態**：一度も触っていなければ OS の「透明度を下げる」設定に自動で追従（macOS ではアクセシビリティ → ディスプレイ → 透明度を下げる）、チェックしたことがあれば選択が固定され、行から「自動に戻す」が使えます。#110 の M4 実測：アイドル時 GPU 23% → 11%、高速スクロール 75-80% → 60-65% |
 | 🖼️ **初回から完成された見た目** | インストール直後からネビュラスキン + 同梱壁紙 + 調整済みの数値で即使用可能 |
 | 🌤️ **Bing 一日一枚（プリセット）** | 高度な壁紙に Bing 毎日壁紙 API を事前入力。「適用」を押すだけで使用可能。任意の画像 URL + 自動更新にも対応 |
 | 🔁 **壁紙ローテーション** | 「画像 URL」の壁紙で、**リンク一覧**（http/https の画像リンクを 1 行に 1 つ、最大 20 件）か**ローカルフォルダ**（パスを指定。この階層と最大 3 階層下の実在するサブフォルダにある jpg / png / webp / gif / avif / bmp を読み、HEIC・SVG・隠しフォルダ・シンボリックリンクは対象外。フォルダでは「順番に」が「フォルダ名順」になります。後から追加した写真も自動で加わります）を画像ソースに選び、5 分〜7 日の間隔で順番またはランダムに切り替えます。「今すぐ次の壁紙へ」も使えます。フォルダはプラグインのホスト側が読み、選んだフォルダ内の画像にしか届きません。壊れたリンクや読めない画像はそれ自身だけが外れ、ウィンドウが非表示の間は切り替えず（戻ったときに補う）、既定ではオフです（issue #61） |
 | 🔤 **不透明な内部サーフェス** | カード、入力欄、メッセージバブルは常に読みやすい — 色褪せない |
 | ↩️ **デフォルト復元** | ワンクリックで DSH 標準の外観（システム追従）に戻す |
-| 💾 **3層の永続化** | スキンと壁紙を `localStorage` **＋ホスト側ファイル** に保持。リロードだけでなく、DSH Desktop が起動のたびに受け取る新ポートもまたいで保持します |
+| 💾 **3層の永続化** | スキンと壁紙を `localStorage` **＋ホスト側の `dream-skin.json`** に保持。リロードだけでなく、DSH Desktop が起動のたびに受け取る新ポートもまたいで保持します |
 
 ---
 
 ## 🔬 コンポジタ予算（issue #110）
+
+<details>
+<summary>⌄ この節を読む</summary>
 
 ぼかしは「重く見える」だけではありません。**すりガラスの面はそれぞれ 1 回のオフスクリーン合成**で、ウィンドウを 2 枚開けば 2 倍になります。だからここは数字で語ります:
 
@@ -169,7 +183,12 @@ npm run compositor:audit        # 箇所ごとに: 行番号 / ぼかし半径 /
 
 **有用な性能報告に含めてほしいもの**: ① 低電力のオン/オフそれぞれの体感、② `chrome://gpu` の Compositing の欄、③ 同時に開いているウィンドウ数と画面数。メンテナの手元に M4 はありません — 静的な半分はこちらで測れますが、実行時の半分はそちらの数字が必要です。
 
+</details>
+
 ## 🧩 これはどんなプラグインか
+
+<details>
+<summary>⌄ この節を読む</summary>
 
 **標準的な両面構成（dual-face）の「すべてがプラグイン」`dsh-plugin` です — 公式の `ui-theme` パッケージとまったく同じように読み込まれ、使用されます。**
 
@@ -183,12 +202,14 @@ DeepSeek Harness のモットーは *everything is a plugin*（すべてがプ�
 ```
 
 - **インストールコマンドは公式と同じ**：`dsh plugin --profile web add dsh-dream-skin`
-- **公式の拡張ポイントを使用**：`ctx.theme`（テーマの登録）、`ctx.theme.overrideTokens`（オーバーレイレイヤー）、`ctx.slots`（専用の **設定 → 个性化皮肤** セクションへの UI のマウント）。
+- **公式の拡張ポイントを使用**：`ctx.theme`（テーマの登録）、`ctx.theme.overrideTokens`（オーバーレイレイヤー）、`ctx.slots`（専用の **設定 → テーマ / 外観** セクションへの UI のマウント）。
 - **マニフェスト契約は公式パッケージと一致**：`dsh.bundle` + `dsh.client` + `exports["./client"]`。
 
 言い換えれば：あなたは無名のスクリプトをインストールしているのではありません — これは DSH 公式のプラグインシステムの中の、標準的なスキンプラグインです。
 
 ---
+
+</details>
 
 ## ⚡ クイックスタート（3ステップ）
 
@@ -197,7 +218,7 @@ DeepSeek Harness のモットーは *everything is a plugin*（すべてがプ�
 dsh plugin --profile web add dsh-dream-skin
 # 2. restart
 dsh web
-# 3. 設定 → 个性化皮肤 → 皮肤を 1 つ選択 → 完了。
+# 3. 設定 → テーマ / 外観 → 皮肤を 1 つ選択 → 完了。
 ```
 
 > 公開済みの npm パッケージをインストールします — クローン不要。`dsh plugin add` がワークスペースエラーを報告する場合は `-w` を追加してください。
@@ -215,17 +236,19 @@ dsh plugin --profile web add dsh-dream-skin
 
 > **リリース後24時間以内はバージョン番号を明示してください**：`dsh plugin --profile web add dsh-dream-skin@<最新版>`（番号はその場で `npm view dsh-dream-skin version` が教えてくれます）。デスクトップ版は別枠です：あのプロファイルは **Electron アプリが排他的に管理**し、CLI はそれを明確に拒否します——通る道は [docs/desktop-support.md](../desktop-support.md) に書いてあります。
 
-### オプションB：GitHub から（検証済みコミットに固定）
+### オプションB：GitCode ソースから（検証済みコミットに固定）
 
 ```sh
-dsh plugin --profile web add 'github:RevolutionLA/dsh-dream-skin#<40-char-commit>'
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
+cd dsh-dream-skin && git checkout <40-char-commit>
+dsh plugin --profile web add .
 ```
 
 > リリースのコミットに固定しておけば、`main` の新しい変更がインストール済みのコピーを静かに変えてしまうことはありません。
 
 ### オプションC：Release の tarball から（オフライン / git なし）
 
-[Releases](https://github.com/RevolutionLA/dsh-dream-skin/releases) ページから `dsh-dream-skin-<version>.tgz` をダウンロードします（ビルド済みの `lib/client.js` が同梱されているため、インストール時に prepare スクリプトは実行されません）。次に：
+[npm](https://registry.npmjs.org/dsh-dream-skin/) ページから `dsh-dream-skin-<version>.tgz` をダウンロードします（ビルド済みの `lib/client.js` が同梱されているため、インストール時に prepare スクリプトは実行されません）。次に：
 
 ```sh
 dsh plugin --profile web add ./dsh-dream-skin-<version>.tgz
@@ -234,7 +257,7 @@ dsh plugin --profile web add ./dsh-dream-skin-<version>.tgz
 ### オプションD：クローンしてローカルパスからインストール（開発用）
 
 ```sh
-git clone https://github.com/RevolutionLA/dsh-dream-skin.git
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
 cd dsh-dream-skin
 dsh plugin --profile web add .
 ```
@@ -248,11 +271,14 @@ dsh web
 dsh --profile web --dump-config | grep -A2 dream-skin   # a dream-skin loader entry should appear
 ```
 
-**設定 → 个性化皮肤** を開くと、**スキン**、**アクセント**、**壁紙** / **詳細壁紙**、**テーマパック** の行が表示されます。
+**設定 → テーマ / 外観** を開くと、**スキン**、**アクセント**、**壁紙** / **詳細壁紙**、**テーマパック** の行が表示されます。
 
 > 素の `add` には `-w`（ワークスペース）フラグが必要です。すべてのプロファイルに `pnpm-workspace.yaml` が同梱されており、pnpm はプロファイルディレクトリをワークスペースルートとみなすため、素の add は `ERR_PNPM_ADDING_TO_ROOT` で失敗します。プロファイルがすでにワークスペースを使用している場合は、繰り返す必要はありません。
 
 ## 🔄 アップデート / アンインストール
+
+<details>
+<summary>⌄ この節を読む</summary>
 
 **最新版にアップデート**（npm リリースからインストールした場合）：
 
@@ -281,6 +307,8 @@ dsh web   # restores the official appearance
 
 ---
 
+</details>
+
 ## 🧩 互換性
 
 | 項目 | 値 |
@@ -293,7 +321,6 @@ dsh web   # restores the official appearance
 > DSH をアップグレードするときは、`package.json` の peerDependencies もそれに合わせて更新してください。
 
 ---
-
 
 <details>
 <summary><b>仕組み / 永続化 / テーマの開発・拡張（クリックで開く）</b></summary>
@@ -323,7 +350,7 @@ DSH のテーマシステムはトークンベースです：Web シェルは `-
   2. 保存済みのスキンを復元し、`ctx.theme.setTheme(...)` で適用；
   3. 壁紙を `z-index:-1` の固定バックドロップとして描画し、`ctx.theme.overrideTokens(...)` を重ねることで、メインキャンバス（`--dsw-alias-bg-base`）とサイドバー（`--dsw-specific-sidebar-fill`）を半透明に；
   4. `theme/change` をリッスンし、スキン / 配色の切り替え時に壁紙の色調を再調整；
-  5. 専用の **設定 → 个性化皮肤** セクション（`settings.section`）を登録し、`settings.dreamSkin.item` スロットに 7 つの機能行をマウントします。
+  5. 専用の **設定 → テーマ / 外観** セクション（`settings.section`）を登録し、`settings.dreamSkin.item` スロットに 8 つの機能行をマウントします。
 
 各スキンは `colorScheme`（`light`/`dark`）を持ち、本プラグインがそれを自分のルート要素 `<html>` に
 （`data-dsh-dream-skin-scheme` として）打ちます。ホストの `body[data-ds-dark-theme]` には**依存しません**——
@@ -333,11 +360,16 @@ DSH のテーマシステムはトークンベースです：Web シェルは `-
 
 ## 💼 永続化のメモ
 
+<details>
+<summary>⌄ この節を読む</summary>
+
 - スキンと壁紙は**3層**で保持します：メモリ内キャッシュ（初回フレームの正確性）、ブラウザの `localStorage`（キーは `dsh-dream-skin:` 接頭辞）、そして**ホスト側ファイル** `$DSH_HOME/dream-skin.json`（本プラグイン独自のループバック `/dream-skin/api` で読み書き）。
 - デスクトップ版ではこのファイル層が決定的です：DSH Desktop は起動のたびに OS がポートを割り直すため origin が変わり、`localStorage` だけでは状態を忘れます。ポート変更・再起動をまたぐ正式な状態はホスト側ファイルです。
 - なぜ Host 設定にしないのか？ Host 設定の配線は、ブラウザクライアントに許可リスト化された名前空間のみを公開するため（`dsh-host-apiproxy` の `WEB_SETTINGS_NAMESPACES`）、サードパーティの名前空間は `settings-not-exposed` を返します。製品自体もリモートブラウザの設定をプロセスローカルに保持します。`localStorage` はその境界に一致し、リロード後も保持されます。
 
 ---
+
+</details>
 
 ## 🛠️ 開発 / テーマの拡張
 
@@ -346,13 +378,15 @@ DSH のテーマシステムはトークンベースです：Web シェルは `-
 - **内蔵スキンの追加**：`lib/client.js` の `SKINS` 配列にオブジェクト（`id` + `colorScheme` + `tokens`）を追加するだけで、自動的に設定に表示されます。**8 つのロケール辞書すべて**（`zh`/`en`/`ja`/`ko`/`es`/`fr`/`de`/`ru`）に `skin.<id>` キーを追加してください。
 - **テーマパックの配布（推奨）**：[`docs/examples/sample-theme-pack.json`](../../docs/examples/sample-theme-pack.json) に従ってください — `*.dsh-theme.json` 1つを設定からインポートでき、リンクで共有も可能。コード変更は不要です。
 - **独自の壁紙を追加**：[`wallpapers/`](../../wallpapers/) に画像を置いて（配布するのは権利を持つものだけにしてください）、DSH の「壁紙」行からインポートします。
-- **プレビューの再生成**：プレビューは `scripts/generate-skin-mockups.cjs`（実トークン + diffused glow）で HTML モックアップを生成し、ヘッドレス Chrome で `docs/previews/*.png` としてキャプチャします — スキンのトークンを変更したら再実行して、プレビューを実際のスキンと同期させてください。`docs/previews/manifest.json` は各画像を三つの指紋（出荷トークン・カードのマークアップ・PNG のバイト数と画素寸法）に固定し、配色だけ変えて撮り直していない場合は `npm run previews --check`（ブラウザ不要）が赤くなり、どのスキンかを名指しします。ヘッドレスブラウザが見つからないときは `npm run previews` が非ゼロで終了し、0 出力を成功とは見なしません。これらの PNG は**パッケージに同梱されません**：2.26 MB の README 装飾を全利用者にダウンロードさせるべきではないためで、`npm pack` は 2.5 MB から 263 kB に減り、README は GitHub から読み込みます。
+- **プレビューの再生成**：プレビューは `scripts/generate-skin-mockups.cjs`（実トークン + diffused glow）で HTML モックアップを生成し、ヘッドレス Chrome で `docs/previews/*.png` としてキャプチャします — スキンのトークンを変更したら再実行して、プレビューを実際のスキンと同期させてください。`docs/previews/manifest.json` は各画像を三つの指紋（出荷トークン・カードのマークアップ・PNG のバイト数と画素寸法）に固定し、配色だけ変えて撮り直していない場合は `npm run previews --check`（ブラウザ不要）が赤くなり、どのスキンかを名指しします。ヘッドレスブラウザが見つからないときは `npm run previews` が非ゼロで終了し、0 出力を成功とは見なしません。これらの PNG は**パッケージに同梱されません**：2.26 MB の README 装飾を全利用者にダウンロードさせるべきではないためで、`npm pack` は 2.5 MB から 263 kB に減り、README は GitCode の raw ホストから読み込みます。
 - **検証**：`npm test`（ファクトリーの評価、`apply()`、パックのインポート / 永続化をカバーする VM スモークテスト）。
 - **再ペイント**：`--dsw-alias-*` トークンを参照してください（完全な契約は [`docs/themes-spec.md`](../../docs/themes-spec.md)）。
 
-
 </details>
 ## 📌 ロードマップ
+
+<details>
+<summary>⌄ この節を読む</summary>
 
 > **この表は未完了の項目だけを載せています。** 提供済みの機能は上の「機能」セクションと [CHANGELOG.md](../../CHANGELOG.md) にあります。同じ内容を2箇所に置くと必ずズレが生じ、実際このプロジェクトでも一度ズレました。本表は中国語版 `README.md` の Roadmap を翻訳したもので、正（ソース）は中国語版です。
 > 各項目には必ず3つの要素を添えます：**動機**（実際の issue か計測データから。空想の需要は書かない）、**規模**（S ≈ 一晩、M ≈ ファンクションリリース1回分、L ≈ コードを書く前に設計が必要）、**受け入れ判定**（**失敗しうる**チェック。「できた」と宣言すれば終わり、は不可）。完了した項目はこの表から削除します。「やらない」欄も ToDo と同じくらい重要です — 貢献者に空振りをさせないためです。
@@ -395,6 +429,8 @@ DSH のテーマシステムはトークンベースです：Web シェルは `-
 
 ---
 
+</details>
+
 ## 🤝 コントリビューション
 
 Issue と PR は大歓迎です！[コントリビューションガイド](../../CONTRIBUTING.md) と [行動規範](../../CODE_OF_CONDUCT.md) をお読みください。
@@ -413,17 +449,26 @@ Issue と PR は大歓迎です！[コントリビューションガイド](../.
 
 ## 🙏 謝辞
 
+<details>
+<summary>⌄ この節を読む</summary>
+
 - アーキテクチャ & API リファレンス：公式 DeepSeek Harness の [ui-theme](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-theme) クライアントパッケージ。
 - コンセプトのオマージュ：[Codex-Dream-Skin](https://github.com/Fei-Away/Codex-Dream-Skin)。
 
 ---
 
+</details>
+
 ## 📈 成長カーブ
 
-> 毎日自動更新（GitHub Actions）。左軸：**累計ダウンロード数**（青）；右軸：**Star 数**（紫）——桁が大きく異なるため、それぞれ独立した双軸を使用しています。
+> 双軸：左軸 **Star**、右軸 **累計ダウンロード数**。ダウンロード数は npm 公式 API 由来で、**プラットフォーム移転をまたいでも連続**しています。Star は 2026-11 の移転で二つの帳簿に分かれ、**両者をつなぐことはありません**。
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/stats.png?v=3" alt="dsh-dream-skin 毎日の Star × 累計ダウンロード数 成長カーブ" width="900"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/stats.png?v=4" alt="dsh-dream-skin の累計ダウンロード数と Star：GitHub 区間は 2026-11-02 で凍結、GitCode 区間は 11-10 から再カウント" width="900"/>
 </p>
 
-*データは 24 時間ごとに自動取得：ダウンロード数は [npm 公式API](https://api.npmjs.org/downloads/range/2026-08-15:2026-12-31/dsh-dream-skin)、Star 数は [GitHub API](https://github.com/RevolutionLA/dsh-dream-skin/stargazers) から取得しています。*
+* **累計ダウンロード数（青、連続）** — 2026-08-15 から現在まで、**2026-11-13 決済分で 119,784 回**。npm は GitHub アカウントとは無関係なので、過去の履歴も今後の取得も影響を受けていません。この図で移転をまたいで完全なのはこの線だけです。npm の決済には約 1 日の遅延があり、図の「決済至」がこの線の本当の終点です。
+* **GitHub Star（紫、凍結）** — 8-15 の 6 個から **11-02 の 301 個**まで。アカウント停止後このエンドポイントは 404 を返すため、この区間は `docs/stats-history-github.json` に凍結されており、収集スクリプトは**読み取り専用**で書き換えません。線が先へ伸びることもありません。
+* **中央のグレーの帯（11-03 ~ 11-09）** — 移転期間です。データがないのは本当にないからで、**0 で埋めたり線をつないだりしません**。301 をそのまま 1 につなげば、存在しなかった断崖を描くことになります。
+* **GitCode Star（明るい紫、再カウント）** — 11-10 の最初の star から数え、新しいホストでは 1 から始まります。301 とは二桁の差があり、同じ軸では高さ 2 ピクセルにしかならないため、右下に**拡大カード**を別途用意しました。
+* **データの出どころ** — `node scripts/collect-stats.mjs` が npm の日次増分と GitCode の `stargazers`（`starred_at` 付きなので、日次累積の算法は GitHub 時代と同じ）を取得し、`node scripts/render-stats-svg.mjs` が SVG を、`scripts/chart/svg-to-png.mjs` が PNG を生成します。GitHub Actions が止まった後は**ローカルの毎週定時タスク**が取得を回します。マシンが動いていない週は図がその週で止まるだけで、「決済至」「生成於」の二つの日付がそれを示し、リアルタイムのふりはしません。

@@ -1,6 +1,6 @@
 {
 	"name": "dsh-dream-skin",
-	"version": "11.1.0",
+	"version": "12.19.0",
 	"description": "DeepSeek Harness 换肤插件（Dream Skin for DSH）：8 套 iOS / Linear 式清透冷调的高质感主题 + 弥散光壁纸 + 每皮肤智能背景 + 强调色 + 主题包分享，把换肤做成材质与配色克制的高级感工艺，而非贴图。Works in native DSH Web and third-party desktop clients (DSH Desktop): 8 original premium themes, glass materials, wallpaper 2.0, per-user accent, shareable theme packs — purely native token system.",
 	"license": "MIT",
 	"type": "module",
@@ -35,12 +35,12 @@
 	"author": "dsh-dream-skin contributors",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/RevolutionLA/dsh-dream-skin.git"
+		"url": "git+https://gitcode.com/LLLAAAAA/dsh-dream-skin.git"
 	},
 	"bugs": {
-		"url": "https://github.com/RevolutionLA/dsh-dream-skin/issues"
+		"url": "https://gitcode.com/LLLAAAAA/dsh-dream-skin/issues"
 	},
-	"homepage": "https://github.com/RevolutionLA/dsh-dream-skin#readme",
+	"homepage": "https://gitcode.com/LLLAAAAA/dsh-dream-skin#readme",
 	"keywords": [
 		"deepseek",
 		"deepseek-harness",
@@ -63,6 +63,8 @@
 	},
 	"scripts": {
 		"test": "node --test tests/*.test.cjs",
+		"gate": "npm run skin:check && npm test && node --check lib/index.js && node --check lib/client.js && node scripts/verify-finite-caller-set.cjs",
+		"gate:full": "npm run gate && npm run typecheck && npm pack --dry-run",
 		"repo:eol": "node scripts/normalize-eol.cjs",
 		"skin:generate": "node scripts/apply-skin-system.cjs",
 		"skin:check": "node scripts/apply-skin-system.cjs --check",
@@ -73,6 +75,7 @@
 		"host:preflight": "node scripts/host-preflight.cjs",
 		"previews": "node scripts/generate-skin-mockups.cjs",
 		"previews:check": "node scripts/generate-skin-mockups.cjs --check",
+		"stats": "node scripts/collect-stats.mjs && node scripts/render-stats-svg.mjs && node scripts/chart/svg-to-png.mjs && node scripts/check-stats.cjs",
 		"typecheck": "npx -y -p typescript@5.6.3 tsc -p tsconfig.json",
 		"wash:check": "node scripts/wash-cascade.cjs",
 		"compositor:audit": "node scripts/compositor-audit.cjs"
@@ -95,12 +98,12 @@
 	},
 	"peerDependencies": {
 		"@deepseek-ai/cordis": "^4.0.1 || >=4.0.5-0 <5",
-		"@deepseek-ai/dsh-client-locale": ">=0.1.0-rc.6 <0.3.0-0",
-		"@deepseek-ai/dsh-client-runtime": ">=0.1.0-rc.6 <0.3.0-0",
-		"@deepseek-ai/dsh-client-store": ">=0.1.0-rc.6 <0.3.0-0",
-		"@deepseek-ai/dsh-client-ui-settings": ">=0.1.0-rc.6 <0.3.0-0",
-		"@deepseek-ai/dsh-client-ui-settings-general": ">=0.1.0-rc.6 <0.3.0-0",
-		"@deepseek-ai/dsh-client-ui-theme": ">=0.1.0-rc.6 <0.3.0-0",
+		"@deepseek-ai/dsh-client-locale": ">=0.1.0-rc.6 <0.4.0-0",
+		"@deepseek-ai/dsh-client-runtime": ">=0.1.0-rc.6 <0.4.0-0",
+		"@deepseek-ai/dsh-client-store": ">=0.1.0-rc.6 <0.4.0-0",
+		"@deepseek-ai/dsh-client-ui-settings": ">=0.1.0-rc.6 <0.4.0-0",
+		"@deepseek-ai/dsh-client-ui-settings-general": ">=0.1.0-rc.6 <0.4.0-0",
+		"@deepseek-ai/dsh-client-ui-theme": ">=0.1.0-rc.6 <0.4.0-0",
 		"react": "^18.2.0"
 	},
 	"peerDependenciesMeta": {

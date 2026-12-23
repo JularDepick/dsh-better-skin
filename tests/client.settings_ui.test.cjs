@@ -24,7 +24,7 @@ const { test, after } = require('node:test');
 const assert = require('node:assert');
 const { CODE, releaseAllIntervals } = require('./fixtures/page-sandbox.cjs');
 const {
-	buildSettingsPage,
+	buildSettingsPage: buildBarePage,
 	findAll,
 	findOne,
 	textOf,
@@ -32,6 +32,21 @@ const {
 	inputTypes,
 	controls
 } = require('./fixtures/settings-render.cjs');
+
+/**
+ * 壁纸能见度 is only on screen while a wallpaper is (it acts on nothing otherwise), so the pages here
+ * carry a tiny local picture unless a case asks for a bare profile (`bare: true`). A bare page is
+ * also how a case reaches the cleared-wallpaper state, which this default would otherwise hide.
+ * A local picture keeps the default form (固定图片 → 本地图片), so every other row is unchanged.
+ */
+const TINY_WALLPAPER = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+function buildSettingsPage(opts) {
+	const options = opts || {};
+	if (options.bare === true) return buildBarePage(options);
+	return buildBarePage(Object.assign({}, options, {
+		seed: Object.assign({ 'dsh-dream-skin:wallpaper': TINY_WALLPAPER }, options.seed || {})
+	}));
+}
 
 // Pages built here release their own timers, but a case that throws before it renders would leave the
 // sandbox's composer poll armed; sweeping every sandbox once is cheaper than a 24s idle exit.
@@ -57,7 +72,7 @@ const ZONE_ORDER = ['zone.theme', 'glass.title', 'zone.wallpaper', 'zone.packs']
  * title line the section prints.
  */
 const TITLE_ORDER = [
-	'zone.theme', 'skin.title', 'accent.title',
+	'zone.theme', 'skin.title', 'accent.title', 'textColor.title',
 	'glass.title',
 	'zone.wallpaper',
 	'zone.packs'
@@ -75,7 +90,8 @@ const groupRoots = (section) => (section[0] ? section[0].children : []);
  * that carries `aria-expanded`).
  */
 const isTitleLine = (node) => node.tag === 'h3'
-	|| (node.tag === 'button' && 'aria-expanded' in node.props)
+	// A `Fold` disclosure (data-dream-skin-fold) is a row inside a block, not a title line.
+	|| (node.tag === 'button' && 'aria-expanded' in node.props && !('data-dream-skin-fold' in node.props))
 	|| (node.tag === 'div' && node.props.style !== undefined
 		&& node.props.style.color === 'var(--dsw-alias-label-primary)'
 		&& node.props.style.fontSize === '13px');
@@ -119,32 +135,36 @@ const checkboxLabels = (nodes) => controls(nodes).filter((control) => control.ty
 // 1. the registration inventory (the hard pin every later round must not move)
 // ---------------------------------------------------------------------------
 
-test('the bundle registers the seven item rows exactly once each, and orders them 20..50 by zone', () => {
+test('the bundle registers the eight item rows exactly once each, and orders them 20..50 by zone', () => {
 	// This is the invariant the refactor plan calls a 「硬钉点」: the row set may be REGROUPED later, but
 	// a renamed, merged or duplicated item id breaks the host slot wiring silently.
 	const page = buildSettingsPage({});
 	const items = page.registrations.filter((entry) => entry.desc.name === 'settings.dreamSkin.item');
-	assert.equal(items.length, 7, 'expected exactly 7 "settings.dreamSkin.item" registrations');
+	assert.equal(items.length, 8, 'expected exactly 8 "settings.dreamSkin.item" registrations');
 	assert.deepEqual(items.map((entry) => entry.desc.id).sort(), [
 		'dream-skin',
 		'dream-skin-accent',
 		'dream-skin-glass',
 		'dream-skin-modal-opacity',
 		'dream-skin-packs',
+		'dream-skin-text-color',
 		'dream-skin-wallpaper',
 		'dream-skin-wallpaper-advanced'
 	], 'the item id set changed — the host slot and several gates address these ids by name');
-	assert.equal(new Set(items.map((entry) => entry.desc.id)).size, 7, 'no item id is registered twice');
-	// W5 spread the orders one zone per run: 20+25 theme, 30 glass, 35+40 background, 45
-	// import/export, and 50 for the thin modal row that renders nothing.
-	assert.deepEqual(page.orderedRows.map((entry) => entry.desc.order), [20, 25, 30, 35, 40, 45, 50],
+	assert.equal(new Set(items.map((entry) => entry.desc.id)).size, 8, 'no item id is registered twice');
+	// W5 spread the orders one zone per run: 20+25 theme, 27 正文颜色 (issue #9, right below the
+	// accent), 30 glass, 35+40 background, 45 import/export, and 50 for the thin modal row.
+	assert.deepEqual(page.orderedRows.map((entry) => entry.desc.order), [20, 25, 27, 30, 35, 40, 45, 50],
 		'the slot ORDER is what the user reads top to bottom, and it now reads zone by zone');
 
 	// The section itself: the nav entry, its ns, and the child slot it forecloses to a root-scoped list.
 	assert.ok(page.section, 'a "settings.section" registration must exist');
 	assert.equal(page.section.desc.id, 'dream-skin');
 	assert.equal(page.section.desc.order, 10);
-	assert.equal(page.section.desc.label, '个性化皮肤', 'the settings nav label is a 钉点: other gates match the whole string');
+	assert.equal(typeof page.section.desc.label, 'function',
+		'the nav label is resolved per render, the way every first-party host section does it (`label: () => t("nav")`) — a static string puts Chinese in an English host\'s nav');
+	assert.equal(page.section.desc.label(), '个性化皮肤',
+		'with no locale service answering, the label falls back to the string this plugin shipped before — never empty, never key-shaped');
 	assert.equal(page.section.desc.locale, 'settings.dreamSkin');
 	assert.deepEqual(page.section.desc.children, { 'settings.dreamSkin.item': { kind: 'list', scope: 'root' } },
 		'the section must still declare one root-scoped list child, or the rows have nowhere to mount');
@@ -161,12 +181,12 @@ test('the section renders one group per row, in slot order, and the thin modal r
 	assert.equal(section.length, 1, 'the section expands to exactly one host node (its wrapper div)');
 	assert.equal(section[0].tag, 'div', 'the wrapper is a plain div');
 	const groups = groupRoots(section);
-	assert.equal(groups.length, 6, 'six rows produce a group; dream-skin-modal-opacity is a thin registration that renders null');
-	assert.deepEqual(groupOpeners(section), ['zone.theme', 'accent.title', 'glass.title', 'zone.wallpaper', null, 'zone.packs'],
+	assert.equal(groups.length, 7, 'seven rows produce a group; dream-skin-modal-opacity is a thin registration that renders null');
+	assert.deepEqual(groupOpeners(section), ['zone.theme', 'accent.title', 'textColor.title', 'glass.title', 'zone.wallpaper', null, 'zone.packs'],
 		'the group order IS the slot order — W5 regrouped it into zones, and W8 made the background zone ONE body (hence the null opener)');
 	for (const group of groups) assert.equal(group.tag, 'div', 'every group is a div, not a fragment or a bare control');
 
-	// The thin row is what makes "7 registrations, 6 groups" honest rather than an arithmetic accident.
+	// The thin row is what makes "8 registrations, 7 groups" honest rather than an arithmetic accident.
 	assert.deepEqual(page.renderRow('dream-skin-modal-opacity'), [],
 		'dream-skin-modal-opacity must keep rendering nothing: the slider lives in the glass group and this registration only keeps the store bound');
 });
@@ -183,21 +203,22 @@ test('the default panel carries one control family per group, and only the glass
 	// sidebar gate mounts its slider only while the gate is OPEN, so the DEFAULT panel carries four
 	// glass sliders; the all-gates-open panel asserted at the end of this case is the eight-slider one.
 	assert.equal(types.filter((type) => type === 'range').length, 7, 'seven sliders: the four the open gates own plus the three framing rows of 固定图片');
-	// W7a: five switches — the three 「单独设置…」 gates (sidebar / composer / popup), the
-	// low-power pin and the advanced row's auto-dim.
-	assert.equal(types.filter((type) => type === 'checkbox').length, 5, 'five switches: three 「单独设置」 gates, low power, auto-dim');
+	// Three switches — the sidebar's 「单独设置」 gate (the only one that stores anything), the
+	// low-power pin and the advanced row's auto-dim. The composer / popup gates only hid their
+	// slider, so they went when the per-surface sliders moved into one fold.
+	assert.equal(types.filter((type) => type === 'checkbox').length, 3, 'three switches: the sidebar gate, low power, auto-dim');
 	assert.equal(types.filter((type) => type === 'file').length, 2, 'two file pickers: the local wallpaper and the theme-pack import');
-	assert.equal(types.filter((type) => type === 'color').length, 1, 'one system colour picker (the accent)');
-	// W7a: the accent's hex entry is the panel's only TYPED control, so the total is 13 + 1.
-	assert.equal(types.filter((type) => type === 'text').length, 1, 'one hex box: the only place a colour can be typed');
+	assert.equal(types.filter((type) => type === 'color').length, 2, 'two system colour pickers: the accent and 正文颜色 (issue #9)');
+	// W7a: the accent's hex entry is a TYPED control; issue #9 added a second one (正文颜色).
+	assert.equal(types.filter((type) => type === 'text').length, 2, 'two hex boxes: the accent and 正文颜色');
 	assert.equal(types.length, 16, 'the panel total moved — a control was added or dropped');
 
 	// Which group owns which family is the part a regrouping round actually moves, so it is named.
-	// W7a: every 「单独设置」 gate sits DIRECTLY ABOVE the slider it owns (that slider is unmounted
-	// while the gate is closed), so the range/checkbox runs interleave instead of splitting.
+	// The sidebar gate sits DIRECTLY ABOVE the slider it owns (unmounted while the gate is closed),
+	// inside the per-surface fold with the composer and popup sliders.
 	assert.deepEqual(inputTypes(page.renderRow('dream-skin-glass')),
-		['range', 'range', 'checkbox', 'checkbox', 'range', 'checkbox', 'range', 'checkbox'],
-		'default: the sidebar gate is CLOSED, so the slider it owns is not mounted and two switches sit side by side');
+		['range', 'range', 'checkbox', 'range', 'range', 'checkbox'],
+		'default: the sidebar gate is CLOSED, so the slider it owns is not mounted');
 	assert.deepEqual(inputTypes(page.renderRow(ADV)), ['file', 'range', 'range', 'range', 'checkbox'],
 		'固定图片 offers the local picker, the three framing rows and its auto-dim switch — 设计稿 44 mounts 位置与缩放 with the form, picture or not');
 	for (const id of ['dream-skin', 'dream-skin-accent', 'dream-skin-wallpaper', 'dream-skin-packs']) {
@@ -208,18 +229,18 @@ test('the default panel carries one control family per group, and only the glass
 	// stored release puts the sidebar slider back under the switch that owns it.
 	const released = buildSettingsPage({ seed: GATES_OPEN_SEED });
 	assert.deepEqual(inputTypes(released.renderRow('dream-skin-glass')),
-		['range', 'range', 'checkbox', 'range', 'checkbox', 'range', 'checkbox', 'range', 'checkbox'],
-		'all gates open: the glass group carries five sliders, each under its own switch');
+		['range', 'range', 'checkbox', 'range', 'range', 'range', 'checkbox'],
+		'sidebar gate open: the glass group carries five sliders');
 	assert.equal(inputTypes(released.renderSection()).filter((type) => type === 'range').length, 8,
 		'and the all-gates-open panel is the eight-slider one (five glass plus three framing)');
-	assert.equal(inputTypes(released.renderSection()).length, 17, 'seventeen controls, one per gate open');
+	assert.equal(inputTypes(released.renderSection()).length, 17, 'seventeen controls with the sidebar gate open');
 });
 
 // ---------------------------------------------------------------------------
 // 4. the glass group, control by control
 // ---------------------------------------------------------------------------
 
-test('the glass group lists its three 「单独设置」 gates above the sliders they own, then low power', () => {
+test('the glass group: two wallpaper sliders, the per-surface fold (sidebar gate + three sliders), then low power', () => {
 	const page = buildSettingsPage({ seed: GATES_OPEN_SEED });
 	const glass = page.renderRow('dream-skin-glass');
 	const state = page.stateOf('dream-skin-glass');
@@ -246,15 +267,13 @@ test('the glass group lists its three 「单独设置」 gates above the sliders
 	assert.equal(sliders[4].node.props.value, 100 - Math.round(state.modalOpacity * 100), 'popup opacity is shown inverted');
 
 	assert.deepEqual(checkboxLabels(glass),
-		['glass.separateSidebar', 'glass.separateComposer', 'glass.separateModal', 'glass.performance'],
-		'four switches, in this order: the three 「单独设置」 gates, then low-power mode');
+		['glass.separateSidebar', 'glass.performance'],
+		'two switches, in this order: the sidebar 「单独设置」 gate, then low-power mode');
 	const boxes = controls(glass).filter((control) => control.type === 'checkbox');
 	// W7a: the stored sidebar key asks the REVERSE question ("follow the wallpaper"), and a
 	// fresh profile sets the sidebar on its own — so the user-facing gate starts ON.
 	assert.equal(boxes[0].node.props.checked, true, 'a fresh profile sets the sidebar separately, so the gate is open');
-	assert.equal(boxes[1].node.props.checked, true, 'the composer gate defaults to open (view state, never persisted)');
-	assert.equal(boxes[2].node.props.checked, true, 'and so does the popup one');
-	assert.equal(boxes[3].node.props.checked, !!state.performance, 'the low-power switch mirrors the store, not a hard-coded false');
+	assert.equal(boxes[1].node.props.checked, !!state.performance, 'the low-power switch mirrors the store, not a hard-coded false');
 });
 
 // ---------------------------------------------------------------------------
@@ -373,15 +392,21 @@ test('the refresh box belongs to 固定图片 and the slideshow box to 图片轮
 	assert.ok(textOf(row).includes('bg2.rotationList'), 'and the list box itself stays: that is where the second link comes from');
 	assert.ok(chipByText(row, 'bg2.rotationSequential'), 'nor do the order chips disappear while the pool is short');
 
-	// The folder source swaps the link box for the path box the host checks, and reports its count.
+	// The folder source swaps the link box for the PICKED path (W12: a dialog, never a typed
+	// box) and reports the host's count.
 	pool.setState(ADV, { rotation: Object.assign({}, ROTATION, { on: true, source: 'folder', folder: '~/Pictures/Walls', folderCount: 7 }) });
 	row = pool.renderRow(ADV);
 	assert.equal(findOne(row, (node) => node.tag === 'textarea'), null, 'folder source → no link list');
-	const folderBox = findOne(row, (node) => node.tag === 'input' && node.props.type === 'text');
-	assert.ok(folderBox, 'folder source → the path box is there');
-	assert.equal(folderBox.props.defaultValue, '~/Pictures/Walls', 'the box prints the saved path as its default, keyed by it so a later answer replaces it');
-	assert.ok(folderBox.props.placeholder, 'and names a shape to type');
-	assert.ok(textOf(row).includes('bg2.rotationFolderSave'), 'the one action is 保存文件夹');
+	assert.equal(findOne(row, (node) => node.tag === 'input' && (node.props.type === 'text' || node.props.type === undefined)), null,
+		'folder source → no path box either: the folder is picked, not typed');
+	const pathLine = findOne(row, (node) => node.props.title === '~/Pictures/Walls');
+	assert.ok(pathLine, 'folder source → the picked path is listed');
+	assert.equal(textOf([pathLine]), '~/Pictures/Walls', 'the list prints the saved path as text, never as an editable value');
+	assert.ok(chipByText(row, 'bg2.folderAdd'), 'and the one entry that adds a folder is the picker button');
+	assert.ok(!textOf(row).includes('bg2.pathEmpty'), 'the empty line is gone once a folder is in the list');
+	assert.ok(chipByText(row, 'bg2.pathRemove'), 'whose row can only be deleted');
+	assert.equal(findAll(row, (node) => node.props && node.props.role === 'group').length, 0,
+		'and no panel is mounted beside it: the folder dialog belongs to the operating system (m06450)');
 	assert.ok(textOf(row).includes('bg2.rotationFolderCount'), 'the count line comes from the store, not from a default');
 	assert.deepEqual(pressedChips(row).filter(([key]) => key.startsWith('bg2.rotation')),
 		[['bg2.rotationSourceLinks', false], ['bg2.rotationSourceFolder', true],
@@ -427,7 +452,7 @@ test('mutation: moving one row down the slot order reddens the order baseline', 
 	assert.deepEqual(control, TITLE_ORDER, 'control: the unmutated bundle renders the documented order');
 
 	const moved = titleLines(buildSettingsPage({ code: mutated }).renderSection()).map(titleText);
-	assert.deepEqual(moved, ['accent.title', 'glass.title', 'zone.wallpaper',
+	assert.deepEqual(moved, ['accent.title', 'textColor.title', 'glass.title', 'zone.wallpaper',
 		'zone.packs', 'zone.theme', 'skin.title'],
 		'mutation expected: the theme zone is now last, which is exactly what the order case above forbids');
 });
@@ -477,7 +502,7 @@ const sliderRow = (input) => {
 
 /**
  * The stored sidebar key asks the REVERSE question ("follow the wallpaper"), so '0' means the user
- * stopped following it: every 「单独设置」 gate is then OPEN and the slider it owns is mounted. A
+ * stopped following it: the 「单独设置侧边栏透明度」 gate is then OPEN and its slider is mounted. A
  * factory-fresh profile FOLLOWS the wallpaper (SIDEBAR_DEFAULTS.link, trunk 10.28.0), which
  * unmounts the sidebar slider, so a case that counts FIVE glass sliders seeds this.
  */
@@ -614,12 +639,12 @@ test('a11y: the five glass sliders and the framing group each carry their label 
 	assert.deepEqual(sliderProblems(section), [], 'every slider is named and reads out its own display');
 });
 
-test('a11y: all six switches sit inside their own <label>, wording and onChange intact', () => {
+test('a11y: all four switches sit inside their own <label>, wording and onChange intact', () => {
 	const page = buildSettingsPage({});
 	const glass = page.renderRow('dream-skin-glass');
 	assert.deepEqual(switchProblems(glass,
-		['glass.separateSidebar', 'glass.separateComposer', 'glass.separateModal', 'glass.performance']), [],
-		'the four glass switches are labelled by their own text');
+		['glass.separateSidebar', 'glass.performance']), [],
+		'the two glass switches are labelled by their own text');
 
 	page.setState(ADV, { kind: 'url', url: 'https://example.com/w.jpg' });
 	assert.deepEqual(switchProblems(page.renderRow(ADV), ['bg2.refresh', 'bg2.autodim']), [],
@@ -709,9 +734,9 @@ test('mutation: un-wrapping the shared switch row reddens the switch case', () =
 	assert.notEqual(mutated, CODE, 'mutation ④ has to change the bundle');
 
 	const control = buildSettingsPage({});
-	const GLASS_SWITCHES = ['glass.separateSidebar', 'glass.separateComposer', 'glass.separateModal', 'glass.performance'];
+	const GLASS_SWITCHES = ['glass.separateSidebar', 'glass.performance'];
 	assert.deepEqual(switchProblems(control.renderRow('dream-skin-glass'), GLASS_SWITCHES), [],
-		'control: all four glass switches are wrapped');
+		'control: both glass switches are wrapped');
 
 	const broken = buildSettingsPage({ code: mutated });
 	const problems = switchProblems(broken.renderRow('dream-skin-glass'), GLASS_SWITCHES);
@@ -828,7 +853,7 @@ const badgeFacts = (node) => findAll([node], (child) => child !== node && child.
 	}));
 
 /** Which title line carries which explanation (the three that document one). */
-const HEADING_HELP = { 'accent.title': 'accent.hint', 'glass.title': 'glass.help', 'zone.wallpaper': 'background.hint' };
+const HEADING_HELP = { 'accent.title': 'accent.hint', 'textColor.title': 'textColor.hint', 'glass.title': 'glass.help', 'zone.wallpaper': 'background.hint' };
 
 /** Everything wrong with the section's title lines — empty once each is one line carrying its badge. */
 const headingProblems = (section) => {
@@ -885,9 +910,9 @@ test('shared controls: each form\'s chip groups each announce exactly one presse
 	}
 });
 
-test('shared controls: every title line is one shape, and the three help badges are the shared dot', () => {
+test('shared controls: every title line is one shape, and the four help badges are the shared dot', () => {
 	const section = buildSettingsPage({}).renderSection();
-	assert.deepEqual(headingProblems(section), [], 'six title lines (four zone headings + two block titles), three shared badges');
+	assert.deepEqual(headingProblems(section), [], 'seven title lines (four zone headings + three block titles), four shared badges');
 	assert.deepEqual(titleLines(section).map(titleText), TITLE_ORDER,
 		'neither the extraction nor the regroup moved a title line');
 	// The glass heading's badge stopped being a hand-rolled twin in W3: it is the SAME node now, and
@@ -926,7 +951,7 @@ test('mutation: dropping the heading help badge reddens the heading case', () =>
 	assert.notEqual(mutated, CODE, 'mutation ⑧ has to change the bundle');
 
 	const problems = headingProblems(buildSettingsPage({ code: mutated }).renderSection());
-	assert.equal(problems.length, 3, 'mutation expected: the three documented headings lose their badge, got: ' + JSON.stringify(problems));
+	assert.equal(problems.length, 4, 'mutation expected: the four documented headings lose their badge, got: ' + JSON.stringify(problems));
 	for (const key of Object.keys(HEADING_HELP)) {
 		assert.ok(problems.some((problem) => problem.startsWith(key + ': expected exactly one help badge, found 0')),
 			key + ' must be named by the heading checker');
@@ -1172,11 +1197,13 @@ test('responsive: the compact subscription is one per component and is released 
 	assert.equal(mql.matches, true, 'the stub reported the compact tier');
 	assert.equal(mql.listeners.length, 0, 'rendering alone subscribes nothing: the listener is an effect');
 	const cleanups = page.effects.map((effect) => effect());
-	const subscribed = cleanups.filter((cleanup) => typeof cleanup === 'function').length;
+	// The 正文颜色 row (issue #9) also returns an unmount cleanup that is NOT an mql subscription, so
+	// the subscription count is read off the query list itself, not off the cleanup count.
+	const subscribed = mql.listeners.length;
 	assert.ok(subscribed >= 7,
 		'the two rows that own a layout tier plus every slider render a subscription, got ' + subscribed);
-	assert.equal(mql.listeners.length, subscribed,
-		'exactly one subscription per component — a shared query list, not a per-render leak');
+	assert.equal(cleanups.filter((cleanup) => typeof cleanup === 'function').length, subscribed + 1,
+		'exactly one subscription per subscribing component — a shared query list, not a per-render leak — plus the one non-mql cleanup');
 
 	page.clearHookCalls();
 	mql.change(false);
@@ -1341,7 +1368,7 @@ test('zones: exactly one rule between two zones — none above the first, none a
 	assert.deepEqual(dividerProblems(section), [], 'the shipped section separates its zones and nothing else');
 	const groups = groupRoots(section);
 	assert.deepEqual(groups.map((group) => ((group.props.style || {}).borderTop === undefined ? '-' : 'rule')),
-		['-', '-', 'rule', 'rule', '-', 'rule'],
+		['-', '-', '-', 'rule', 'rule', '-', 'rule'],
 		'the rule is a ZONE marker: zone 2 (glass), zone 3 (background) and zone 4 (import/export) open on one');
 	assert.equal(groupOpeners(section)[groups.length - 1], 'zone.packs',
 		'the section ends on the last zone, whose rule can only ever be ABOVE it — there is no trailing line');
@@ -1404,8 +1431,9 @@ test('mutation: drawing the rule on every block reddens the divider case', () =>
 	assert.deepEqual(problems, [
 		'zone.theme: the first zone draws a rule above itself — there is nothing to separate it from',
 		'accent.title: a block inside a zone draws a rule — blocks are separated by spacing only',
-		'group #4: a block inside a zone draws a rule — blocks are separated by spacing only',
-		'6 rules for 4 zones — every zone but the first needs one, and only one'
+		'textColor.title: a block inside a zone draws a rule — blocks are separated by spacing only',
+		'group #5: a block inside a zone draws a rule — blocks are separated by spacing only',
+		'7 rules for 4 zones — every zone but the first needs one, and only one'
 	], 'mutation expected: every block drew one, so blocks and zones read alike again — the exact failure the marker was introduced to end');
 });
 
@@ -1558,12 +1586,16 @@ test('w6a: the background form is DERIVED — four forms out of the same three s
 	assert.deepEqual(formTableProblems(page), [],
 		'every state reads as the form it IS: solid and gradient split the gradient kind, the rotation switch makes the fourth');
 
-	// The claim behind the whole derivation: NOTHING was added to the store to
-	// carry it. The field set is the one W1 recorded, read through the fixture.
+	// The claim behind the whole derivation: no field was added to carry a FORM.
+	// The one field that has since been added is `performance`, and it is not a derived
+	// value — it is the low-power switch's own state, which the 「模糊填充」 chip needs in
+	// order to say "selecting this does nothing right now" (issue #55's 「有反馈、无效果」).
+	// Reading it from storage inside the render is what W7a/W12 forbid, so it arrives as
+	// state through the same revision-gated sync as everything else.
 	assert.deepEqual(Object.keys(page.stateOf(ADV)).sort(), [
-		'autodim', 'fit', 'gradient', 'hasImage', 'kind', 'posX', 'posY',
+		'autodim', 'fit', 'gradient', 'hasImage', 'kind', 'performance', 'posX', 'posY',
 		'refreshHours', 'refreshOn', 'revision', 'rotation', 'url', 'zoom'
-	], 'the advanced row store gained no field: the form is computed from kind + gradient + rotation.on');
+	], 'the advanced row store carries exactly the shipped fields: the form is computed, and `performance` is the one added state field with a reason');
 });
 
 test('w6a: picking a form writes exactly the state that form IS, and the selector reads it back', () => {
@@ -2153,20 +2185,17 @@ test('mutation: a shared slider wired to the wrong action reddens the shared-blo
 
 
 // ---------------------------------------------------------------------------
-// 15. W7a: the accent's way back, the material as ONE choose, the three
-//     「单独设置」 gates and the four import/export entries
+// 15. W7a: the accent's way back, the material as ONE choose, the per-surface
+//     fold and the four import/export entries
 //
 // This round collapsed each of those to ONE entry and made the way back
 // unconditional. The cases below state the resulting facts; the three mutation
-// legs at the end delete the accent reset, keep a gated slider mounted anyway
+// legs at the end delete the accent reset, keep the sidebar's gated slider mounted anyway
 // and drop the export entry, and expect the SAME checkers to name each defect.
 // ---------------------------------------------------------------------------
 
 /** The accent row's typed hex box — the panel's only <input type=text>. */
 const accentHexBox = (row) => findOne(row, (node) => node.tag === 'input' && node.props.type === 'text');
-
-/** The three 「单独设置…」 gates, in the order the glass group lists them. */
-const SEPARATE_GATES = ['glass.separateSidebar', 'glass.separateComposer', 'glass.separateModal'];
 
 /** The four import/export entries, by the i18n key each prints. */
 const PACK_ENTRIES = ['packs.import', 'packs.surprise', 'packs.export', 'packs.share'];
@@ -2196,24 +2225,6 @@ const accentProblems = (row) => {
 	if (commit === null) problems.push('no 应用 button: one drag inside the palette would become a dozen colours');
 	else if (commit.props.disabled !== true) problems.push('应用 starts enabled, so it cannot tell a draft from the applied colour');
 	if (buttonByKey(row, 'accent.clear') === null) problems.push('no way back: 恢复主题色 is not rendered');
-	return problems;
-};
-
-/** Everything wrong with the glass group's gates — empty when each one owns its slider. */
-const gateProblems = (nodes, gates) => {
-	const problems = [];
-	const rendered = controls(nodes).filter((control) => control.type === 'checkbox').map((control) => control.label);
-	for (const key of gates) {
-		if (rendered.indexOf(key) === -1) problems.push(key + ': the gate is not rendered at all');
-	}
-	if (problems.length > 0) return problems;
-	// Each gate is a CheckRow, i.e. the wiring is the shared one: a boolean `checked` and an
-	// onChange that takes the new boolean.
-	for (const key of gates) {
-		const box = controls(nodes).filter((control) => control.type === 'checkbox' && control.label === key)[0];
-		if (typeof box.node.props.checked !== 'boolean') problems.push(key + ': the gate announces no state');
-		if (typeof box.node.props.onChange !== 'function') problems.push(key + ': the gate lost its onChange');
-	}
 	return problems;
 };
 
@@ -2309,28 +2320,25 @@ test('w7a: the material is ONE choose — two chips, one pressed, and a click wr
 		'clicking the second option writes exactly that material — the choice is a real one');
 });
 
-test('w7a: each 「单独设置」 gate owns its slider — closing one unmounts it, and only the sidebar gate is stored', () => {
+test('the per-surface fold: closed on a fresh page, and it owns the sidebar gate and the three surface sliders', () => {
+	// The shipped state: every Fold opens closed, so the glass group shows the two wallpaper sliders,
+	// one disclosure line and low power — nothing else.
+	const fresh = buildSettingsPage({ foldsClosed: true, seed: GATES_OPEN_SEED });
+	const closed = fresh.renderRow('dream-skin-glass');
+	assert.deepEqual(controls(closed).filter((control) => control.type === 'range').map((control) => control.label),
+		['background.opacity', 'background.blur'], 'closed: only the wallpaper pair is on screen');
+	assert.deepEqual(checkboxLabels(closed), ['glass.performance'], 'and only the low-power switch');
+	const toggle = findOne(closed, (node) => node.tag === 'button' && 'data-dream-skin-fold' in node.props);
+	assert.ok(toggle, 'the fold is a real button');
+	assert.equal(toggle.props['aria-expanded'], false, 'announced as collapsed');
+	assert.ok(textOf([toggle]).includes('glass.perSurface'), 'and it names what it holds');
+	fresh.clearHookCalls();
+	toggle.props.onClick();
+	assert.deepEqual(fresh.hookCalls, [{ hook: 'Fold#0', value: true }], 'a click opens it (view state, nothing stored)');
+
+	// Open, the sidebar gate still owns its slider through the STORED key, which asks the reverse question.
 	const page = buildSettingsPage({ seed: GATES_OPEN_SEED });
-	const open = page.renderRow('dream-skin-glass');
-	assert.deepEqual(gateProblems(open, SEPARATE_GATES), [], 'the three gates are CheckRow switches, in one language');
-	assert.equal(rangeInputs(open).length, 5, 'all five sliders are reachable while every gate is open');
-
-	// Closing a gate is the component's own cell (the same door a click asks for), and the slider
-	// it owns is GONE rather than left enabled-but-dead.
-	const closedComposer = buildSettingsPage({ hookInitials: { 'GlassRow#1': false }, seed: GATES_OPEN_SEED });
-	const closedRow = closedComposer.renderRow('dream-skin-glass');
-	assert.deepEqual(controls(closedRow).filter((control) => control.type === 'range').map((control) => control.label),
-		['background.opacity', 'background.blur', 'background.sidebarOpacity', 'modal.title'],
-		'closed: the composer slider is unmounted and the other four stay');
-	assert.equal(controls(closedRow).filter((control) => control.type === 'checkbox').length, 4,
-		'the gate itself stays on the panel, so the way back is always one click away');
-
-	const closedModal = buildSettingsPage({ hookInitials: { 'GlassRow#2': false }, seed: GATES_OPEN_SEED });
-	assert.deepEqual(controls(closedModal.renderRow('dream-skin-glass')).filter((control) => control.type === 'range').map((control) => control.label),
-		['background.opacity', 'background.blur', 'background.sidebarOpacity', 'composer.opacity'],
-		'closed: the popup slider is unmounted and the other four stay');
-
-	// The sidebar gate goes through the STORED key, which asks the reverse question.
+	assert.equal(rangeInputs(page.renderRow('dream-skin-glass')).length, 5, 'open: all five sliders are reachable');
 	const linked = buildSettingsPage({ seed: { 'dsh-dream-skin:sidebar-link': '1' } });
 	const linkedRow = linked.renderRow('dream-skin-glass');
 	const sidebarGate = controls(linkedRow).filter((control) => control.type === 'checkbox')[0];
@@ -2341,18 +2349,43 @@ test('w7a: each 「单独设置」 gate owns its slider — closing one unmounts
 	sidebarGate.node.props.onChange({ target: { checked: true } });
 	assert.equal(linked.sandbox.localStorage.getItem('dsh-dream-skin:sidebar-link'), '0',
 		'opening the gate stops following the wallpaper — the key keeps its REVERSE meaning, no new key');
+});
 
-	// The other two are VIEW state: the click writes one hook cell and nothing durable.
-	closedComposer.clearHookCalls();
-	controls(closedRow).filter((control) => control.type === 'checkbox')[1].node.props.onChange({ target: { checked: false } });
-	assert.deepEqual(closedComposer.hookCalls, [{ hook: 'GlassRow#1', value: false }],
-		'the composer gate writes its own cell, not a store action');
-	assert.equal(closedComposer.sandbox.localStorage.getItem('dsh-dream-skin:composer-separate'), null,
-		'and nothing is persisted for it');
-	// A stored look-alike key changes nothing: these gates are never read back from storage.
-	const seeded = buildSettingsPage({ seed: Object.assign({}, GATES_OPEN_SEED, { 'dsh-dream-skin:composer-separate': '0', 'dsh-dream-skin:modal-separate': '0' }) });
-	assert.equal(rangeInputs(seeded.renderRow('dream-skin-glass')).length, 5,
-		'a stored look-alike key cannot close a gate, because no gate is persisted');
+test('without a wallpaper only 壁纸能见度 is replaced by one line that says why', () => {
+	const bare = buildSettingsPage({ bare: true, seed: GATES_OPEN_SEED });
+	const row = bare.renderRow('dream-skin-glass');
+	assert.deepEqual(controls(row).filter((control) => control.type === 'range').map((control) => control.label),
+		['background.blur', 'background.sidebarOpacity', 'composer.opacity', 'modal.title'],
+		'no picture behind the page: 壁纸能见度 would drag and change nothing, so it is gone — 壁纸模糊度 stays (case below)');
+	assert.ok(textOf(row).includes('glass.noWallpaper'), 'and the row says where to pick one');
+	const washed = buildSettingsPage({ seed: GATES_OPEN_SEED }).renderRow('dream-skin-glass');
+	assert.ok(!textOf(washed).includes('glass.noWallpaper'), 'with a wallpaper the line is gone and the slider is back');
+});
+
+/**
+ * The invariant #135's review asked to pin, more general than "which control belongs to which row":
+ * hiding a control must never take the LAST handle away from a channel that still applies. The blur key
+ * also drives the glass surfaces' --dsh-dream-skin-glass-blur (applyMaterialBlur), wallpaper or not, and
+ * 壁纸模糊度 is the only slider on the page that writes it. The default fixture carries a wallpaper, so
+ * it cannot see this — the case boots a profile whose wallpaper was cleared.
+ */
+const CLEARED_WALLPAPER_SEED = {
+	'dsh-dream-skin:wallpaper-kind': '',
+	'dsh-dream-skin:wallpaper': '',
+	'dsh-dream-skin:wallpaper-url': '',
+	'dsh-dream-skin:wallpaper-gradient': '',
+	'dsh-dream-skin:wallpaper-blur': '14'
+};
+test('a cleared wallpaper keeps the last handle on glass blur, and dragging it moves the glass variable', () => {
+	const page = buildSettingsPage({ bare: true, seed: CLEARED_WALLPAPER_SEED });
+	const glassBlur = () => page.sandbox.documentElement.style.vars['--dsh-dream-skin-glass-blur'];
+	assert.equal(glassBlur(), '14px', 'control: with no wallpaper the channel is still published');
+	const section = page.renderSection();
+	assert.ok(textOf(page.renderRow('dream-skin-glass')).includes('glass.noWallpaper'), 'control: this is the no-wallpaper page');
+	const handles = controls(section).filter((control) => control.type === 'range' && control.label === 'background.blur');
+	assert.equal(handles.length, 1, 'the page keeps exactly one handle on the blur key while it still applies');
+	slide(handles[0].node, 30);
+	assert.equal(glassBlur(), '30px', 'dragging that handle reaches the glass surfaces, not only the stored key');
 });
 
 test('w7a: the four import/export entries live in the zone above the library, and 随机换一个 asks twice', () => {
@@ -2401,10 +2434,159 @@ test('w7a: the four import/export entries live in the zone above the library, an
 	confirm.props.onClick();
 	assert.deepEqual(armedCalls, ['surprise'], 'the second press rolls exactly once');
 });
+
+/** The eight dictionaries, in the order the bundle declares them. */
+const DICT_ORDER = ['zh', 'en', 'ja', 'ko', 'es', 'fr', 'de', 'ru'];
+
+/**
+ * The `packs.reset` value of one dictionary, read by position. The render fixture binds
+ * the translator as identity, so wording can only be checked against the source — and
+ * positionally, because a test that re-types a Chinese string drifts from it exactly the
+ * way the three copies of the nav label did.
+ */
+function resetLabel(source, lang) {
+	const lines = source.split('\n').filter((l) => /^\t{3}"packs\.reset": /.test(l));
+	assert.equal(lines.length, DICT_ORDER.length, 'one "packs.reset" line per dictionary');
+	const m = lines[DICT_ORDER.indexOf(lang)].match(/: "((?:[^"\\]|\\.)*)"/);
+	assert.ok(m, `no packs.reset value for ${lang}`);
+	return m[1];
+}
+
+test('a translated button label grows instead of losing characters', () => {
+	// WHY THIS EXISTS. The page's button vocabulary used to carry `height: "32px"`. Every
+	// label on it is translated eight ways, and the narrowest content column the panel is
+	// ever served is 131px (the tier table above) — so 「恢复出厂设置（保留导入内容）」 is
+	// three lines inside a 32px box, i.e. two lines clipped. There is no live layout in
+	// this suite, so the claim is made the only way that is true without a browser: the
+	// shipped style must ALLOW growth, and the one-line size must be reproducible by
+	// arithmetic so nothing else on the page shifts.
+	const row = buildSettingsPage({}).renderRow('dream-skin-packs');
+	const armedRow = buildSettingsPage({ hookInitials: { 'PacksRow#3': true } }).renderRow('dream-skin-packs');
+	const oneLineHeight = (style) => {
+		const pt = px(String(style.padding).split(' ')[0] || '0');
+		const lh = px(style.lineHeight);
+		const border = px(String(style.border).split(' ')[0]);
+		return pt * 2 + lh + border * 2;
+	};
+	for (const [key, node, expect] of [
+		['packs.reset', press(armedRow, 'packs.resetArmed') || press(row, 'packs.reset'), 32],
+		['packs.surprise', press(row, 'packs.surprise'), 32],
+		['packs.import', press(row, 'packs.import'), 32]
+	]) {
+		assert.ok(node, `the ${key} button is rendered`);
+		const style = node.props.style;
+		assert.equal(style.height, 'auto', `${key}: a fixed height clips a long translation`);
+		assert.ok(/px$/.test(String(style.minHeight)), `${key}: minHeight is what keeps the row geometry stable`);
+		assert.equal(style.whiteSpace, 'normal', `${key}: the label has to be allowed to wrap at 131px`);
+		assert.equal(oneLineHeight(style), expect,
+			`${key}: one line still measures ${expect}px (padding + line box + border), so nothing on the page moved`);
+	}
+	// The disarmed state is the one a user sees first, and it must be the PLAIN button:
+	// an always-red entry trains people to ignore the colour that means "this one bites".
+	const plain = press(row, 'packs.reset');
+	assert.notEqual(plain.props.style.color, 'var(--dsw-alias-state-error-primary)',
+		'disarmed it is not dressed as the dangerous one; the arm is what earns the red');
+});
+
+function press(nodes, key) {
+	return buttonByKey(nodes, key);
+}
+
+test('mutation: putting the fixed height back reddens the growth case', () => {
+	// The leg that proves the case above is the one holding this style, not decoration.
+	assert.equal(countOf(CODE, 'height: "32px",\n\t\t\t\tminHeight: "32px"'), 0, 'the shipped shape is height:auto + minHeight');
+	const clipped = CODE.replace('height: "auto",\n\t\t\t\tminHeight: "32px"', 'height: "32px",\n\t\t\t\tminHeight: "32px"');
+	assert.notEqual(clipped, CODE, 'the mutation has to change the bundle');
+	const row = buildSettingsPage({ code: clipped }).renderRow('dream-skin-packs');
+	const node = buttonByKey(row, 'packs.reset');
+	assert.equal(node.props.style.height, '32px',
+		'mutation expected: the label is pinned to one line again — this is the assertion the case above makes red');
+});
+
+test('w1: 恢复出厂 sits below the library, discloses its scope before the first press, and asks twice', () => {
+	const page = buildSettingsPage({});
+	page.setState('dream-skin-packs', { ids: ['pack-a'], names: { 'pack-a': 'Pack A' }, active: 'abyss' });
+	const calls = [];
+	page.actionsOf('dream-skin-packs').resetFactory = () => { calls.push('reset'); };
+	const row = page.renderRow('dream-skin-packs');
+
+	const press = buttonByKey(row, 'packs.reset');
+	assert.ok(press, 'the entry is on the page at all');
+	// The label itself carries what is kept — a destructive entry whose reach has to be
+	// guessed is an entry that gets pressed wrong, and this row has no other disclosure.
+	// The render fixture binds the translator as identity, so the WORDING is read out of
+	// the dictionaries rather than out of the tree (which is also the only way to check
+	// all eight languages at once).
+	const missing = DICT_ORDER.filter((lang) => !/保留|keeps|残ります|유지|conserva|garde|erhalten|сохранено/.test(resetLabel(CODE, lang)));
+	assert.deepEqual(missing, [], `every dictionary must say what a reset keeps, in its own language: ${JSON.stringify(missing)}`);
+
+	// It sits BELOW the library grid: the grid is theme selection, this is the page's
+	// one undo-everything action and must not read as another entry of the library row.
+	const group = row[0];
+	const resetAt = group.children.indexOf(press.parent);
+	const gridAt = group.children.findIndex((child) => findAll([child], (node) => node.props.role === 'group').length > 0);
+	assert.ok(resetAt !== -1, 'the reset row is a direct child of the zone block');
+	assert.ok(gridAt !== -1, 'and the library grid renders, so the ordering claim below is not vacuous');
+	assert.ok(resetAt > gridAt, 'it prints after the library, not among its entries');
+
+	// First press arms, writes nothing.
+	page.clearHookCalls();
+	press.props.onClick();
+	assert.deepEqual(calls, [], 'one press does not reach the write path: this one rewrites every setting at once');
+	assert.deepEqual(page.hookCalls.map((c) => [c.hook, c.value]), [['PacksRow#3', true]],
+		'the press asks for the armed state, on the packs row\'s own cell');
+
+	const armed = buildSettingsPage({ hookInitials: { 'PacksRow#3': true } });
+	armed.setState('dream-skin-packs', { ids: ['pack-a'], names: { 'pack-a': 'Pack A' }, active: 'abyss' });
+	const armedCalls = [];
+	armed.actionsOf('dream-skin-packs').resetFactory = () => { armedCalls.push('reset'); };
+	const armedRow = armed.renderRow('dream-skin-packs');
+	const confirm = buttonByKey(armedRow, 'packs.resetArmed');
+	assert.ok(confirm, 'armed: the button stops promising 恢复出厂设置 and names the commitment');
+	assert.equal(confirm.props.style.color, 'var(--dsw-alias-state-error-primary)',
+		'and it is dressed as the entry that cannot be undone — the same treatment 随机换一个 gets');
+	const cancel = buttonByKey(armedRow, 'packs.resetCancel');
+	assert.ok(cancel, 'a cancel entry sits beside it, so the armed state can be left without pressing the dangerous one again');
+	confirm.props.onClick();
+	assert.deepEqual(armedCalls, ['reset'], 'the second press resets exactly once');
+
+	// And the way out actually leaves the armed state instead of firing on the next press.
+	const cancelPage = buildSettingsPage({ hookInitials: { 'PacksRow#3': true } });
+	cancelPage.setState('dream-skin-packs', { ids: ['pack-a'], names: { 'pack-a': 'Pack A' }, active: 'abyss' });
+	const cancelCalls = [];
+	cancelPage.actionsOf('dream-skin-packs').resetFactory = () => { cancelCalls.push('reset'); };
+	const cancelRow = cancelPage.renderRow('dream-skin-packs');
+	cancelPage.clearHookCalls();
+	buttonByKey(cancelRow, 'packs.resetCancel').props.onClick();
+	assert.deepEqual(cancelCalls, [], '取消 resets nothing, it just leaves');
+	assert.deepEqual(cancelPage.hookCalls.map((c) => [c.hook, c.value]), [['PacksRow#3', false]],
+		'and it puts the row back to its disarmed label');
+});
+
+test('mutation: a first press that reaches the write path reddens the twice-access case', () => {
+	// The guard is the early return. Take IT out — matched structurally, not by tab count,
+	// so reformatting the bundle cannot turn this leg into a no-op that reports success —
+	// and one press fires. That is the assertion the case above leans on.
+	assert.equal(countOf(CODE, 'if (!resetArmed) {'), 1, 'the reset guard is exactly one early return');
+	const disarmed = CODE.replace(/if \(!resetArmed\) \{\s*setResetArmed\(true\);\s*return;\s*\}\n/, '');
+	assert.notEqual(disarmed, CODE, 'the mutation has to change the bundle');
+	assert.equal(countOf(disarmed, 'if (!resetArmed) {'), 0, 'and it has to remove the guard, not miss it');
+	const page = buildSettingsPage({ code: disarmed });
+	page.setState('dream-skin-packs', { ids: [], names: {}, active: null });
+	const calls = [];
+	page.actionsOf('dream-skin-packs').resetFactory = () => { calls.push('reset'); };
+	const row = page.renderRow('dream-skin-packs');
+	assert.ok(buttonByKey(row, 'packs.reset'), 'control: the entry is still there, still labelled the same');
+	buttonByKey(row, 'packs.reset').props.onClick();
+	assert.deepEqual(calls, ['reset'],
+		'mutation expected: with the guard gone, one press fires — this is the assertion the case above depends on');
+});
 test('mutation: deleting 恢复主题色 reddens the accent case', () => {
-	const anchor = 'children: t("accent.clear")';
+	// Issue #9's 正文颜色 row reuses the accent.clear key, so the anchor names the accent row's
+	// own handler as well — it stays unique.
+	const anchor = 'onClick: clearAccent,\n\t\t\t\t\t\t\tchildren: t("accent.clear")';
 	assert.equal(countOf(CODE, anchor), 1, 'the way back must print its own key exactly once: ' + JSON.stringify(anchor));
-	const mutated = CODE.replace(anchor, 'children: t("accent.hint")');
+	const mutated = CODE.replace(anchor, 'onClick: clearAccent,\n\t\t\t\t\t\t\tchildren: t("accent.hint")');
 	assert.notEqual(mutated, CODE, 'mutation ㉒ has to change the bundle');
 
 	assert.deepEqual(accentProblems(buildSettingsPage({}).renderRow('dream-skin-accent')), [], 'control: the way back is there');
@@ -2414,17 +2596,16 @@ test('mutation: deleting 恢复主题色 reddens the accent case', () => {
 });
 
 test('mutation: keeping a gated slider mounted reddens the gate case', () => {
-	const head = 'composerOpen ? (0, react_jsx_runtime.jsx)(Slider, {';
-	const tail = 'help: t("composer.hint")\n\t\t\t\t\t}) : null,';
-	assert.equal(countOf(CODE, head), 1, 'the composer gate anchor must occur exactly once');
-	assert.equal(countOf(CODE, tail), 1, 'the composer slider terminator must occur exactly once');
-	const mutated = CODE.replace(head, '(0, react_jsx_runtime.jsx)(Slider, {').replace(tail, 'help: t("composer.hint")\n\t\t\t\t\t}),');
+	const head = 'sidebarLink ? null : (0, react_jsx_runtime.jsx)(Slider, {';
+	assert.equal(countOf(CODE, head), 1, 'the sidebar gate anchor must occur exactly once');
+	const mutated = CODE.replace(head, 'false ? null : (0, react_jsx_runtime.jsx)(Slider, {');
 	assert.notEqual(mutated, CODE, 'mutation ㉓ has to change the bundle');
 
-	const control = buildSettingsPage({ hookInitials: { 'GlassRow#1': false }, seed: GATES_OPEN_SEED });
+	const LINKED = { 'dsh-dream-skin:sidebar-link': '1' };
+	const control = buildSettingsPage({ seed: LINKED });
 	assert.equal(rangeInputs(control.renderRow('dream-skin-glass')).length, 4, 'control: a closed gate hides its slider');
 
-	const broken = buildSettingsPage({ code: mutated, hookInitials: { 'GlassRow#1': false }, seed: GATES_OPEN_SEED });
+	const broken = buildSettingsPage({ code: mutated, seed: LINKED });
 	const shown = controls(broken.renderRow('dream-skin-glass')).filter((item) => item.type === 'range').map((item) => item.label);
 	assert.deepEqual(shown, ['background.opacity', 'background.blur', 'background.sidebarOpacity', 'composer.opacity', 'modal.title'],
 		'mutation expected: the closed gate keeps its slider, so the switch controls nothing');
@@ -2562,4 +2743,337 @@ test('mutation: invoking a hook-owning helper inline reddens the hook-ownership 
 	clean.setState(ADV, { kind: 'url', url: 'https://example.com/w.jpg' });
 	assert.equal(rowOwnedHookCells(broken).length, rowOwnedHookCells(clean).length + 1,
 		'mutation expected: the inlined horizontal slider adds its cell to the row, so the list length tracks what the form mounts');
+});// ---------------------------------------------------------------------------
+// 12. the wallpaper blur slider when low power refuses to apply it
+// ---------------------------------------------------------------------------
+
+/**
+ * Low-power mode drops the wallpaper layer's `filter: blur()` entirely (issue #110), so while it is
+ * in effect this slider writes a value the renderer will not apply — the 「有反馈、无效果」 shape
+ * issue #55 was filed about, and the reason the row has to say so out loud. `controls()` hands back
+ * the INPUT and the note is a sibling of the track inside the tagged row (the helper `sliderRow`
+ * above walks up to it), so these cases read the ROW'S TEXT rather than a prop the input never had.
+ */
+const GLASS_PERFORMANCE_ON = { ...GATES_OPEN_SEED, 'dsh-dream-skin:performance': '1' };
+const glassRowText = (page, labelKey) => {
+	const control = controls(page.renderRow('dream-skin-glass')).find((c) => c.type === 'range' && c.label === labelKey);
+	assert.ok(control, 'the glass row must carry a ' + labelKey + ' slider');
+	return textOf([sliderRow(control.node)]);
+};
+
+test('the wallpaper blur row states when low power will not apply it, in both of its forms', () => {
+	// Control: a panel with nothing suppressing blur carries no warning.
+	const plain = buildSettingsPage({ seed: GATES_OPEN_SEED });
+	assert.equal(glassRowText(plain, 'background.blur').includes('background.blurSuppressed'), false,
+		'no low power: the row stays clean');
+
+	// ① Pinned on by the user through the switch.
+	const pinned = buildSettingsPage({ seed: GLASS_PERFORMANCE_ON });
+	assert.equal(glassRowText(pinned, 'background.blur').includes('background.blurSuppressed'), true,
+		'pinned low power: the row says the value will not apply');
+
+	// ② Automatic, following the OS — the shape the reporting machine was actually in (Windows
+	// transparency effects off ⇒ prefers-reduced-transparency: reduce, measured on that machine).
+	const auto = buildSettingsPage({ seed: GATES_OPEN_SEED, matchMedia: (q) => q.includes('reduced-transparency') });
+	assert.equal(glassRowText(auto, 'background.blur').includes('background.blurSuppressed'), true,
+		'automatic low power counts too: the renderer cannot tell the two apart, so neither may the panel');
+
+	// Only the blur is suppressed — the neighbouring wallpaper slider still does what it says.
+	assert.equal(glassRowText(pinned, 'background.opacity').includes('background.blurSuppressed'), false,
+		'壁纸能见度 still applies under low power, so it must not shout');
+});
+
+test('mutation: unhooking the blur suppression note reddens the low-power case', () => {
+	const anchor = 'note: performance ? t("background.blurSuppressed") : null,';
+	assert.equal(countOf(CODE, anchor), 1, 'exactly one blur-suppression note in the bundle');
+	const mutated = CODE.replace(anchor, 'note: null,');
+	assert.notEqual(mutated, CODE, 'the mutation has to change the bundle');
+	const page = buildSettingsPage({ code: mutated, seed: GLASS_PERFORMANCE_ON });
+	assert.equal(glassRowText(page, 'background.blur').includes('background.blurSuppressed'), false,
+		'mutation expected: the slider is back to dragging with no answer, which is the reported bug');
+});
+// ---------------------------------------------------------------------------
+// The folder comes from the OPERATING SYSTEM's chooser (m06450)
+// ---------------------------------------------------------------------------
+
+test('the folder branch borrows DSH\'s own chooser and raises none of its own', () => {
+	// The plugin used to ask its host half for a Windows/WSL folder dialog. That window opened
+	// BEHIND the browser (measured 2026-10-29), so the button read as dead while the request sat
+	// open for its ten-minute budget. The row now calls the service the host itself uses for
+	// 新增工作空间 — one owner for the dialog, and no second one of ours to fall back to.
+	assert.equal(CODE.indexOf('async function pickFolderFromHost('), -1, 'the plugin raises no folder dialog of its own');
+	assert.equal(CODE.indexOf('"folder-pick"'), -1, 'and asks its host half for none either');
+	const start = CODE.indexOf('pickFolder: async () => {');
+	assert.ok(start > -1, 'the row still owns the pickFolder action');
+	const body = CODE.slice(start, start + 800);
+	assert.ok(body.indexOf('uiWorkspaceService()') > -1, 'the dialog comes from the workspace service');
+	assert.ok(body.indexOf('service.pickDirectory()') > -1, 'through pickDirectory(), the same call the host makes');
+	assert.equal(body.indexOf('fetch('), -1, 'no plugin-side request stands in for it');
+});
+
+test('the folder branch asks the OS chooser once and hands its answer to the row', async () => {
+	const page = buildSettingsPage({});
+	page.setState(ADV, {
+		kind: 'url',
+		url: null,
+		rotation: { on: true, mode: 'sequential', minutes: 30, urls: [], source: 'folder', folder: '', folderCount: null, folderError: null }
+	});
+	const asked = [];
+	const bag = page.actionsOf(ADV);
+	bag.pickFolder = () => { asked.push('opened'); return Promise.resolve({ path: '/home/me/Pics' }); };
+	bag.setRotationFolder = (path) => { asked.push(path); return Promise.resolve({ files: ['a.jpg', 'b.jpg'] }); };
+	page.clearHookCalls();
+	chipByText(page.renderRow(ADV), 'bg2.folderAdd').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(asked, ['opened', '/home/me/Pics'],
+		'the click opens the system dialog and hands the picked folder straight to the row action — one dialog, one answer');
+});
+
+/** The folder branch's stored state — the starting point of every folder case below. */
+const folderBranch = () => ({
+	kind: 'url',
+	url: null,
+	rotation: { on: true, mode: 'sequential', minutes: 30, urls: [], source: 'folder', folder: '', folderCount: null, folderError: null }
+});
+
+/** The row's own last hook cell: where the typed path keeps its draft (declared last on purpose). */
+const folderDraftKey = (page) => rowOwnedHookCells(page).pop();
+
+test('a host with no chooser says so AND opens the typed path in its place', async () => {
+	const page = buildSettingsPage({});
+	page.setState(ADV, folderBranch());
+	page.actionsOf(ADV).pickFolder = () => Promise.resolve({ unavailable: true });
+	page.clearHookCalls();
+	chipByText(page.renderRow(ADV), 'bg2.folderAdd').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, 'bg2.dirUnsupported', ''],
+		'the cleared line, the reason, then an EMPTY draft: the same single answer, spoken instead of clicked');
+
+	// A host whose service throws is the same answer as one that reports nothing.
+	const silent = buildSettingsPage({});
+	silent.setState(ADV, folderBranch());
+	silent.actionsOf(ADV).pickFolder = () => Promise.reject(new Error('no chooser'));
+	silent.clearHookCalls();
+	chipByText(silent.renderRow(ADV), 'bg2.folderAdd').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(silent.hookCalls.map((call) => call.value), [null, 'bg2.dirUnsupported', ''],
+		'a throwing service opens the same typed path, never a swallowed click');
+
+	// The box is a cell of the row like every other one: pinned, it renders the field and its button.
+	const draftKey = folderDraftKey(buildSettingsPage({}));
+	assert.equal(draftKey.indexOf(ADV_HOOK_OWNER + '#'), 0, 'the draft is the row\'s own cell, got ' + draftKey);
+	const typed = buildSettingsPage({ hookInitials: { [draftKey]: '/home/me/Pics' } });
+	typed.setState(ADV, folderBranch());
+	const typedRow = typed.renderRow(ADV);
+	const field = findOne(typedRow, (node) => node.tag === 'input' && node.props.type === 'text' && node.props.value === '/home/me/Pics');
+	assert.ok(field, 'the typed path is a real text box holding the draft');
+	assert.equal(field.props.placeholder, 'bg2.rotationFolderPlaceholder', 'with the example path as its placeholder');
+	assert.ok(chipByText(typedRow, 'bg2.rotationFolderConfirm'), 'and the button that commits it');
+});
+
+test('the typed path is checked by the HOST: a refused folder keeps the box, an accepted one closes it', async () => {
+	const draftKey = folderDraftKey(buildSettingsPage({}));
+	const page = buildSettingsPage({ hookInitials: { [draftKey]: '/nope' } });
+	page.setState(ADV, folderBranch());
+	const asked = [];
+	page.actionsOf(ADV).setRotationFolder = (path) => { asked.push(path); return Promise.resolve({ error: 'folder-missing' }); };
+	page.clearHookCalls();
+	chipByText(page.renderRow(ADV), 'bg2.rotationFolderConfirm').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(asked, ['/nope'], 'the confirm hands the typed path to the very action the dialog feeds');
+	assert.deepEqual(page.hookCalls.map((call) => call.value), ['bg2.rotationFolderMissing'],
+		'the reason the host gave lands on the row; the draft is NOT cleared, so the path can be corrected');
+
+	// Accepted: the entry above lists the folder now, so the box goes away — and the rotation
+	// arms exactly as it would after the dialog picked the same folder.
+	const armed = [];
+	page.actionsOf(ADV).setRotationFolder = (path) => { asked.push(path); return Promise.resolve({ files: ['a.jpg', 'b.jpg'] }); };
+	page.actionsOf(ADV).setRotation = (on) => { armed.push(on); return Promise.resolve({ ok: true }); };
+	page.clearHookCalls();
+	chipByText(page.renderRow(ADV), 'bg2.rotationFolderConfirm').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, null],
+		'an accepted folder drops the box and the reason it was opened for');
+	assert.deepEqual(armed, [true], 'and the pool the user just typed is the one the rotation is armed on');
+
+	// An empty box writes nothing: it asks for the path the host would have refused anyway.
+	const empty = buildSettingsPage({ hookInitials: { [draftKey]: '   ' } });
+	empty.setState(ADV, folderBranch());
+	const written = [];
+	empty.actionsOf(ADV).setRotationFolder = (path) => { written.push(path); return Promise.resolve({ files: [] }); };
+	empty.clearHookCalls();
+	chipByText(empty.renderRow(ADV), 'bg2.rotationFolderConfirm').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(written, [], 'an empty box asks for a path instead of writing one');
+	assert.deepEqual(empty.hookCalls.map((call) => call.value), ['bg2.rotationFolderUnset'], 'and says which answer is missing');
+
+	// Enter is the same commit as the button, and it does not also submit a form.
+	const enter = buildSettingsPage({ hookInitials: { [draftKey]: '/home/me/Pics' } });
+	enter.setState(ADV, folderBranch());
+	const typedIn = [];
+	enter.actionsOf(ADV).setRotationFolder = (path) => { typedIn.push(path); return Promise.resolve({ files: ['a.jpg', 'b.jpg'] }); };
+	enter.clearHookCalls();
+	const field = findOne(enter.renderRow(ADV), (node) => node.tag === 'input' && node.props.type === 'text');
+	let prevented = 0;
+	field.props.onKeyDown({ key: 'Enter', preventDefault: () => { prevented += 1; } });
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(typedIn, ['/home/me/Pics'], 'Enter commits the box exactly like the button does');
+	assert.equal(prevented, 1, 'and the form does not also submit');
+});
+
+test('mutation: a refusal that says nothing reddens the no-chooser case', async () => {
+	const anchor = 'setFormHint("bg2.dirUnsupported");';
+	assert.equal(countOf(CODE, anchor), 1, 'one refusal helper, and both ways in (no function, refused answer) call it');
+	const mutated = CODE.split(anchor).join('setFormHint(null);');
+	assert.notEqual(mutated, CODE, 'mutation ㉖ has to change the bundle');
+	const page = buildSettingsPage({ code: mutated });
+	page.setState(ADV, folderBranch());
+	page.actionsOf(ADV).pickFolder = () => Promise.resolve({ unavailable: true });
+	page.clearHookCalls();
+	chipByText(page.renderRow(ADV), 'bg2.folderAdd').props.onClick();
+	await new Promise((resolve) => setImmediate(resolve));
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, null, ''],
+		'mutation expected: the row clears the line and then says nothing, while still opening a box it cannot explain');
+});
+
+
+// ---------------------------------------------------------------------------
+// A refusal that arrives asynchronously has to land on the row (audit P1)
+// ---------------------------------------------------------------------------
+
+test('an ASYNCHRONOUS refusal lands on the row, not only in a dismissed alert', async () => {
+	const page = buildSettingsPage({});
+	page.setState(ADV, {
+		kind: 'url',
+		url: 'https://example.com/w.jpg',
+		rotation: { on: false, mode: 'sequential', minutes: 30, urls: [], source: 'folder', folder: '/home/me/Pics', folderCount: 4, folderError: null }
+	});
+	const bag = page.actionsOf(ADV);
+	const asked = [];
+	// The folder pool is read asynchronously, so the verdict arrives after the click.
+	bag.setRotation = (on) => { asked.push(on); return Promise.resolve({ ok: false, reason: 'bg2.rotationFolderHostDown' }); };
+	page.clearHookCalls();
+	pickFormWith(page, 'rotation');
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, 'rotation'],
+		'the cleared line and the picked form land at once — the host has not answered yet');
+	assert.deepEqual(asked, [true], 'the click did ask for the rotation');
+	await Promise.resolve();
+	await Promise.resolve();
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, 'rotation', 'bg2.rotationFolderHostDown'],
+		'and the refusal that came back is printed where the other warnings live');
+});
+
+test('mutation: swallowing the late refusal reddens the asynchronous case', async () => {
+	const tick = () => new Promise((resolve) => setImmediate(resolve));
+	const reportAnchor = 'if (answer && answer.ok === false) setFormHint(answer.reason || null);';
+	assert.equal(countOf(CODE, reportAnchor), 1, 'the late-refusal reporter must occur exactly once');
+	const silent = CODE.replace(reportAnchor, 'if (answer && answer.ok === false) setFormHint(null);');
+	assert.notEqual(silent, CODE, 'mutation ㉘ has to change the bundle');
+	const page = buildSettingsPage({ code: silent });
+	page.setState(ADV, {
+		kind: 'url',
+		url: 'https://example.com/w.jpg',
+		rotation: { on: false, mode: 'sequential', minutes: 30, urls: [], source: 'folder', folder: '/home/me/Pics', folderCount: 4, folderError: null }
+	});
+	page.actionsOf(ADV).setRotation = () => Promise.resolve({ ok: false, reason: 'bg2.rotationFolderHostDown' });
+	page.clearHookCalls();
+	pickFormWith(page, 'rotation');
+	await tick();
+	assert.deepEqual(page.hookCalls.map((call) => call.value), [null, 'rotation', null],
+		'mutation expected: the refused click leaves only the alert, and the row pretends the rotation armed');
+});
+
+// ---------------------------------------------------------------------------
+// 13. 「模糊填充」 under low power (the sibling of the wallpaper-blur note)
+// ---------------------------------------------------------------------------
+
+/**
+ * Issue #110's low-power mode drops the 「模糊填充」 bleed layer (`fit === "blur" && !tile &&
+ * !readPerformanceMode()`), so the chip can be selected with nothing on screen to show for it.
+ * Same invariant as the wallpaper-blur row above: a control that still answers the click while
+ * it cannot apply anything is issue #55's 「有反馈、无效果」. The row says it, from STATE — the
+ * alternative is a storage read inside the render, which W7a/W12 exist to forbid.
+ */
+const FILL_BLUR_LOWPOWER = 'note: fit === "blur" && performance ? t("background.blurSuppressed") : null';
+
+test('「模糊填充」 says low power drops it, and stays quiet when it is not the reason', () => {
+	const washed = buildSettingsPage({});
+	washed.setState(ADV, { kind: 'image', hasImage: true, fit: 'blur', performance: true });
+	assert.ok(textOf(washed.renderRow(ADV)).includes('background.blurSuppressed'),
+		'blur fill under low power must say the bleed layer is not being drawn');
+
+	const noLowPower = buildSettingsPage({});
+	noLowPower.setState(ADV, { kind: 'image', hasImage: true, fit: 'blur', performance: false });
+	assert.equal(textOf(noLowPower.renderRow(ADV)).includes('background.blurSuppressed'), false,
+		'without low power the chip does what it says — no note');
+
+	const otherFill = buildSettingsPage({});
+	otherFill.setState(ADV, { kind: 'image', hasImage: true, fit: 'cover', performance: true });
+	assert.equal(textOf(otherFill.renderRow(ADV)).includes('background.blurSuppressed'), false,
+		'裁剪填充 still fills under low power, so the note belongs to the blur chip only');
+});
+
+test('mutation: silencing the fill note reddens the low-power case', () => {
+	assert.equal(countOf(CODE, FILL_BLUR_LOWPOWER), 2, 'both picture forms carry the note from ONE expression each (固定图片 and 图片轮播)');
+	const mutated = CODE.split(FILL_BLUR_LOWPOWER).join('note: null');
+	assert.notEqual(mutated, CODE, 'the mutation has to change the bundle');
+	const page = buildSettingsPage({ code: mutated });
+	page.setState(ADV, { kind: 'image', hasImage: true, fit: 'blur', performance: true });
+	assert.equal(textOf(page.renderRow(ADV)).includes('background.blurSuppressed'), false,
+		'mutation expected: the chip is silent again while doing nothing, which is the reported bug');
+});
+
+// ---------------------------------------------------------------------------
+// 14. the nav label: dictionaries, registration fallback, and the icon hook
+// ---------------------------------------------------------------------------
+
+/**
+ * The settings nav entry is now resolved per locale, which means THREE places have to
+ * agree: the eight dictionary values, the fallback in `sectionNavLabel`, and the list the
+ * tail IIFE matches rows against (it lives in its own scope and cannot read the
+ * dictionaries). Two of those three were a single hand-written string before; this is the
+ * gate that stops them drifting apart again — the same shape as the audit-surface and
+ * reserved-key gates, where a copied constant has to be re-derived from the other source.
+ */
+const navDictValues = () => [...CODE.matchAll(/^\t\t\t"settings\.nav": "(.*)",$/gmi)].map((m) => m[1]);
+const hookNavLabels = () => {
+	const start = CODE.indexOf('var NAV_ROW_LABELS = [');
+	assert.ok(start > 0, 'the nav-icon hook must keep its candidate list');
+	const end = CODE.indexOf(']', start);
+	return [...CODE.slice(start, end).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+};
+
+test('the nav label is one fact in three places: dictionaries, fallback, and the icon hook', () => {
+	const dict = navDictValues();
+	assert.equal(dict.length, 8, 'every language dictionary must carry settings.nav');
+	assert.equal(new Set(dict).size, 8, 'and no two languages may share a value silently — the hook list is per-string');
+	assert.deepEqual(hookNavLabels(), dict,
+		'the hook recognises exactly the strings the section can answer with (a missing one loses the icon, an extra one paints somebody else\'s row)');
+	const fallback = (CODE.match(/const NAV_FALLBACK = "([^"]+)"/) || [])[1];
+	assert.equal(fallback, dict[0], 'the fallback is the zh value, which is what a host without a locale service will show');
+	// None of the candidates may be the bare word that belonged to a third-party plugin
+	// (issue #82's L1 walk-on: 「皮肤」 is @linxin666/dsh-client-ui-skin-center's row).
+	for (const label of dict) {
+		assert.notEqual(label, '皮肤', 'the bare 「皮肤」 row is not ours');
+		assert.ok(label.length > 2, `a two-character candidate would match half the nav: ${label}`);
+	}
+});
+
+test('mutation: a nav label the hook does not know reddens the agreement gate', () => {
+	const dict = navDictValues();
+	// ① A dictionary gains a language the hook never heard of.
+	const added = CODE.replace('\t\t\t"settings.nav": "Тема / Оформление",', '\t\t\t"settings.nav": "Тема / Оформление",\n\t\t\t"settings.nav": "Temat / Wygląd",');
+	assert.notEqual(added, CODE, 'the mutation has to change the bundle');
+	const hook = hookNavLabels();
+	const after = [...added.matchAll(/^\t\t\t"settings\.nav": "(.*)",$/gmi)].map((m) => m[1]);
+	assert.notDeepEqual(hook, after, 'a ninth value with no hook candidate must be detectable');
+	// ② The hook loses one — the silent direction: the row still renders, only the icon is gone.
+	const lost = CODE.replace('"Тема / Оформление"\n  ]', '"Тема / Оформлениеx"\n  ]');
+	assert.notEqual(lost, CODE, 'the hook-list mutation has to change the bundle');
+	const lostHook = (() => {
+		const start = lost.indexOf('var NAV_ROW_LABELS = [');
+		const end = lost.indexOf(']', start);
+		return [...lost.slice(start, end).matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+	})();
+	assert.notDeepEqual(lostHook, dict, 'a renamed hook candidate must stop matching the dictionaries');
 });

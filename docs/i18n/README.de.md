@@ -6,6 +6,13 @@
 
 # dsh-dream-skin 🔮
 
+[![npm](https://img.shields.io/npm/v/dsh-dream-skin.svg?style=for-the-badge&logo=npm&logoColor=white&label=dsh-dream-skin&color=cb3837)](https://www.npmjs.com/package/dsh-dream-skin)
+[![downloads / month](https://img.shields.io/npm/dm/dsh-dream-skin.svg?style=for-the-badge&label=installs%2Fmo&color=0a6aa1)](https://www.npmjs.com/package/dsh-dream-skin)
+![DSH hosts: Web | Desktop](https://img.shields.io/badge/DSH_hosts-Web%20%7C%20Desktop-6f5bd0?style=for-the-badge)
+![8 original themes](https://img.shields.io/badge/8%20original-themes-f08a5a?style=for-the-badge)
+![8 languages](https://img.shields.io/badge/8-languages-2fa37a?style=for-the-badge)
+[![license MIT](https://img.shields.io/npm/l/dsh-dream-skin.svg?style=for-the-badge&label=MIT&color=888)](https://gitcode.com/LLLAAAAA/dsh-dream-skin/blob/main/LICENSE)
+
 **Verleihe DeepSeek Harness ein Gesicht, das zurückhaltend, klar und strukturiert ist.**
 
 Natives Skin-System · Wallpaper · Akzentfarbe · teilbare Theme-Packs — eine elegante Implementierung, die vollständig auf DSHs
@@ -40,14 +47,16 @@ Overlay-Ebene (`overrideTokens`), per Klick ein-/ausschaltbar und mit einem Klic
 
 ---
 
-## 📸 Screenshots
+## 📸 Oberflächen-Vorschau
 
-> Echte Screenshots, keine Mockups. Links: DSH nach dem Anwenden eines Skins; rechts: der eigene Bereich **个性化皮肤** in den Einstellungen.
+> Das Titelbild ist ein echter Screenshot einer neuen DeepSeek-Harness-Desktop-Sitzung auf dem **Standard-Diffuslicht-Hintergrund** des Hosts (0.2.2-rc.3, aufgenommen am 2026-11-14; die Seitenleiste mit privaten Arbeitsbereichsnamen ist ausgeschnitten — keine Montage, keine Retusche). Das frühere Titelbild zeigte Personen im alten Werkshintergrund; GitCode verweigerte die Vorschau aus Inhaltsgründen (`raw/main` 302 → `cannot_preview.svg`), es wurde entfernt. Dieses enthält keine Personen und ist ein unveränderter echter Screenshot — `raw/main` liefert `200 image/png`, bytegleich mit der Datei im Repo. Darunter der Bereich **Theme / Aussehen** in den Einstellungen; die acht Farbkarten stehen im nächsten Abschnitt.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/preview.png" alt="DSH skin preview" width="46%"/>
-  &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/settings.png" alt="Theme section in settings" width="46%"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/hero-default-wallpaper.png" alt="Echter Screenshot auf dem Standard-Diffuslicht-Hintergrund des Hosts" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/settings.png" alt="Theme section in settings" width="72%"/>
 </p>
 
 ---
@@ -59,16 +68,16 @@ Overlay-Ebene (`overrideTokens`), per Klick ein-/ausschaltbar und mit einem Klic
 
 <table>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ Deep Blue<br/><sub>ruhiges, tiefes Indigo, zurückhaltend und leise</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 Aurora Green<br/><sub>knackiges, transluzentes kühles Petrol, natürlicher kalter Ton</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 Nebula Purple<br/><sub>tiefes, weiches Violettblau, dunstig und geheimnisvoll</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 Ember Amber<br/><sub>warmes, zurückhaltendes Amber-Orange</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ Deep Blue<br/><sub>ruhiges, tiefes Indigo, zurückhaltend und leise</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 Aurora Green<br/><sub>knackiges, transluzentes kühles Petrol, natürlicher kalter Ton</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 Nebula Purple<br/><sub>tiefes, weiches Violettblau, dunstig und geheimnisvoll</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 Ember Amber<br/><sub>warmes, zurückhaltendes Amber-Orange</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 Midnight OLED<br/><sub>minimales, reines Schwarz, immersives OLED</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS Flat<br/><sub>minimales, flaches Weiß, iOS-Systemgrau + zurückhaltendes Blau</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 Klar hell<br/><sub>knackig-helle Glasoptik, transluzent + unscharf</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 Material Pink<br/><sub>helles, leuchtendes Pink, flache Google-Material-Farben</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 Midnight OLED<br/><sub>minimales, reines Schwarz, immersives OLED</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS Flat<br/><sub>minimales, flaches Weiß, iOS-Systemgrau + zurückhaltendes Blau</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 Klar hell<br/><sub>knackig-helle Glasoptik, transluzent + unscharf</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 Material Pink<br/><sub>helles, leuchtendes Pink, flache Google-Material-Farben</sub></td>
   </tr>
 </table>
 
@@ -89,6 +98,7 @@ Overlay-Ebene (`overrideTokens`), per Klick ein-/ausschaltbar und mit einem Klic
 | 🪟 **Popup-Deckkraft** | Ein Regler für die Transparenz von Dropdowns / Overlays / Dialog-Hintergrundfüllung, dauerhaft gespeichert; alle Flächen mit dem Popup-Grund-Token (Einstellungen, Plugin-Verwaltung, Trajektorien-Tooltips, schwebende Karten) teilen eine Lesbarkeitsuntergrenze von 92 % undurchsichtig – die erhöhte Fläche des Themas selbst –, Menü- und Abdunklungs-Layer bleiben im vollen Bereich |
 | 🧩 **Lokale Pack-Bibliothek** | Deine importierten Packs an einem Ort; **anwenden / favorisieren / entfernen** per Klick |
 | 🎲 **Überrasch mich** | Wechsle zufällig zu einem anderen Theme; **markiere** Favoriten mit einem Stern, um schnell zu wechseln |
+| 🧹 **Auf Werkseinstellungen zurücksetzen (11.4.0)** | Unten im Block Import / Export, mit Zweistufen-Bestätigung (zweimal drücken, oder abbrechen). Setzt jede **Einstellung** zurück — Regler, Schalter, Skin, Akzent, Material und Wallpaper-Werte; **auch der Wallpaper-Link selbst geht auf das Auslieferungsbild (Bing Daily) zurück**. **Importierte Packs, Favoriten, Ordnerpfad und Rotations-Links bleiben erhalten**: das ist dein Inhalt, kein Standardwert. Der Low-Power-Schalter kehrt zu "System folgen" zurück |
 | ✅ **Validierung + Rollback** | Beim Pack-Import werden Format / Pflicht-Tokens / Farbgültigkeit geprüft; Fehler oder Entfernungen fallen sicher auf den Ausgangszustand zurück |
 
 > Alles liegt als Schicht über einem Preset — **per Klick ein-/ausschalten und zum eingebauten DSH-Look zurückkehren** — experimentiere
@@ -100,7 +110,7 @@ Overlay-Ebene (`overrideTokens`), per Klick ein-/ausschaltbar und mit einem Klic
 
 **Kopiere diesen Satz in deine DSH und sie installiert alles für dich:**
 
-> Bitte installiere das Skin-Plugin dsh-dream-skin (https://github.com/RevolutionLA/dsh-dream-skin, oder das npm-Paket `dsh-dream-skin`) und sage mir dann, wie ich DSH Web neu starten kann.
+> Bitte installiere das Skin-Plugin dsh-dream-skin (https://gitcode.com/LLLAAAAA/dsh-dream-skin, oder das npm-Paket `dsh-dream-skin`) und sage mir dann, wie ich DSH Web neu starten kann.
 
 Lieber die CLI? Ein Befehl:
 
@@ -144,19 +154,23 @@ dsh plugin --profile web add dsh-dream-skin && dsh web
 
 | Fähigkeit | Beschreibung |
 |------------|-------------|
-| 🎨 **8 enthaltene Presets (Mirage)** | Sofort umschalten unter **Settings → 个性化皮肤**, hell & dunkel |
+| 🎨 **8 enthaltene Presets (Mirage)** | Sofort umschalten unter **Settings → Theme / Aussehen**, hell & dunkel |
 | 🖼️ **Benutzerdefiniertes Wallpaper** | Wähle ein lokales Bild (automatisch komprimiert ≤2MB), stelle **Deckkraft / Unschärfe** ein |
 | 🧊 **Glas-Materialien (Milchglas / Flüssig)** | Ein Klick wechselt den Glas-Charakter; Transparenz-Regler: **rechts = durchsichtiger**; EIN Unschärferegler steuert Hintergrund und alle Glasflächen |
+| 🪫 **Stromsparen** | Ein Häkchen unter Einstellungen → Glaseffekt: schaltet sämtliche Glas- und Wallpaper-Unschärfe aus und malt die großen transluzenten Flächen flach — ein Schalter für Rechner, die bei zwei offenen Fenstern Frames verlieren oder viel GPU brauchen (issue #110). **Drei Zustände**: nie angefasst = folgt der System-Option "Transparenz reduzieren" (macOS: Bedienungshilfen → Anzeige → Transparenz reduzieren); einmal gesetzt = deine Wahl ist fixiert, die Zeile bietet "zurück an Automatik". Im #110 auf dem M4 gemessen: GPU im Leerlauf 23 % → 11 %, schnelles Scrollen 75-80 % → 60-65 % |
 | 🖼️ **Fertiger Look ab Installation** | Die Erstinstallation kommt komplett gestylt: Nebula-Skin + mitgeliefertes Hintergrundbild + abgestimmte Werte — neustarten und losgehen |
 | 🌤️ **Bing-Tagesbild (voreingestellt)** | Der erweiterte Hintergrund enthält die Bing-Tagesbild-API bereits vorausgefüllt — „Übernehmen" genügt; jede beliebige Bild-URL mit Auto-Update funktioniert ebenfalls |
 | 🔁 **Wallpaper-Rotation** | Mit dem Bild-URL-Wallpaper wählst du eine Quelle: eine **Link-Liste** (bis zu 20 http/https-Bildlinks, einer pro Zeile) oder einen **lokalen Ordner** (Pfad angeben; gelesen werden jpg / png / webp / gif / avif / bmp in diesem Ordner und in bis zu drei Ebenen echter Unterordner — ohne HEIC, SVG, versteckte Ordner und symbolische Links; bei einem Ordner heißt „der Reihe nach“ „nach Ordnername“; später hinzugefügte Fotos kommen automatisch dazu), und wechselst im Abstand von 5 Minuten bis 7 Tagen der Reihe nach oder zufällig, oder per „Jetzt nächstes Wallpaper“. Den Ordner liest der Host-Teil des Plugins, der nur Bilder im gewählten Ordner erreichen kann. Ein defekter Link oder ein nicht lesbares Bild fällt nur selbst weg; bei verstecktem Fenster wird nicht gewechselt (Nachholen bei Rückkehr); standardmäßig aus (Issue #61) |
 | 🔤 **Undurchsichtige innere Flächen** | Karten, Eingabefelder und Nachrichtenblasen bleiben lesbar — nie ausgewaschen |
 | ↩️ **Standard-Wiederherstellung** | Mit einem Klick zurück zum eingebauten DSH-Erscheinungsbild (System folgen) |
-| 💾 **Drei-Ebenen-Speicherung** | Skin & Wallpaper in `localStorage` **und einer Host-Datei** — überleben ein Neuladen und auch den neuen Port, den DSH Desktop bei jedem Start bekommt |
+| 💾 **Drei-Ebenen-Speicherung** | Skin & Wallpaper in `localStorage` **und der Host-Datei `dream-skin.json`** — überleben ein Neuladen und auch den neuen Port, den DSH Desktop bei jedem Start bekommt |
 
 ---
 
 ## 🔬 Compositor-Budget (Issue #110)
+
+<details>
+<summary>⌄ Details</summary>
 
 Unschärfe ist nicht nur "sieht schwerer aus" — **jede Milchglas-Fläche ist ein eigener Offscreen-Durchgang**, und ein zweites Fenster verdoppelt das. Deshalb gibt es hier Zahlen:
 
@@ -175,7 +189,12 @@ Gemessen in der ausgelieferten Browser-Hälfte: **6 `backdrop-filter`-Flächen**
 
 **Ein nützlicher Performance-Bericht enthält**: ① das Gefühl mit ein-/ausgeschaltetem Energiesparmodus; ② den Abschnitt Compositing in `chrome://gpu`; ③ Fenster- und Displayanzahl. Auf dem Schreibtisch des Maintainers steht kein M4-Mac — die statische Hälfte messen wir, für die Laufzeit-Hälfte brauchen wir deine Zahlen.
 
+</details>
+
 ## 🧩 Was für ein Plugin ist das
+
+<details>
+<summary>⌄ Details</summary>
 
 **Ein standardmäßiges Dual-Face-„Everything-is-a-Plugin"-`dsh-plugin` — wird genau wie das offizielle Paket `ui-theme` geladen und verwendet.**
 
@@ -191,13 +210,15 @@ selbst sind Plugins. `dsh-dream-skin` liefert das Skin-System als npm-Paket, das
 
 - **Installationsbefehl = der offizielle**: `dsh plugin --profile web add dsh-dream-skin`
 - **Nutzt offizielle Erweiterungspunkte**: `ctx.theme` (Themes registrieren), `ctx.theme.overrideTokens` (Override-Ebenen),
-  `ctx.slots` (UI in einen eigenen **Settings → 个性化皮肤**-Bereich einhängen).
+  `ctx.slots` (UI in einen eigenen **Settings → Theme / Aussehen**-Bereich einhängen).
 - **Manifest-Vertrag entspricht den offiziellen Paketen**: `dsh.bundle` + `dsh.client` + `exports["./client"]`.
 
 Mit anderen Worten: Du installierst kein obskures Skript — dies ist ein Standard-Skin-Plugin innerhalb des offiziellen Plugin-Systems
 von DSH.
 
 ---
+
+</details>
 
 ## ⚡ Schnellstart (3 Schritte)
 
@@ -206,7 +227,7 @@ von DSH.
 dsh plugin --profile web add dsh-dream-skin
 # 2. restart
 dsh web
-# 3. open Settings → 个性化皮肤 → pick a skin → done.
+# 3. open Settings → Theme / Aussehen → pick a skin → done.
 ```
 
 > Installiert das veröffentlichte npm-Paket — kein Klonen. Wenn `dsh plugin add` einen Workspace-Fehler meldet, `-w` anhängen.
@@ -229,17 +250,19 @@ dsh plugin --profile web add dsh-dream-skin
 > (die Nummer nennt `npm view dsh-dream-skin version` sofort). Auch für den Desktop gilt eine eigene Regel: sein Profil wird **ausschließlich von der
 > Electron-Anwendung** verwaltet, die CLI weist es hart zurück — der gangbare Weg steht in [docs/desktop-support.md](../desktop-support.md).
 
-### Option B: Von GitHub (auf einen verifizierten Commit gepinnt)
+### Option B: Von GitCode (auf einen verifizierten Commit gepinnt)
 
 ```sh
-dsh plugin --profile web add 'github:RevolutionLA/dsh-dream-skin#<40-char-commit>'
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
+cd dsh-dream-skin && git checkout <40-char-commit>
+dsh plugin --profile web add .
 ```
 
 > Auf den Commit eines Releases zu pinnen bedeutet, dass neue Änderungen auf `main` deine installierte Kopie nie stillschweigend verändern.
 
 ### Option C: Vom Release-Tarball (offline / ohne git)
 
-Lade `dsh-dream-skin-<version>.tgz` von der Seite [Releases](https://github.com/RevolutionLA/dsh-dream-skin/releases)
+Lade `dsh-dream-skin-<version>.tgz` von der Seite [npm](https://registry.npmjs.org/dsh-dream-skin/)
 herunter (sie enthält das gebaute `lib/client.js`, sodass beim Installieren kein prepare-Skript läuft), dann:
 
 ```sh
@@ -249,7 +272,7 @@ dsh plugin --profile web add ./dsh-dream-skin-<version>.tgz
 ### Option D: Klonen und vom lokalen Pfad installieren (Entwicklung)
 
 ```sh
-git clone https://github.com/RevolutionLA/dsh-dream-skin.git
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
 cd dsh-dream-skin
 dsh plugin --profile web add .
 ```
@@ -264,13 +287,16 @@ dsh web
 dsh --profile web --dump-config | grep -A2 dream-skin   # a dream-skin loader entry should appear
 ```
 
-Öffne **Settings → 个性化皮肤**, um die Zeilen **Skins**, **Accent**, **Wallpaper** / **Advanced Wallpaper** und **Theme Packs** zu sehen.
+Öffne **Settings → Theme / Aussehen**, um die Zeilen **Skins**, **Accent**, **Wallpaper** / **Advanced Wallpaper** und **Theme Packs** zu sehen.
 
 > Das `-w`-Flag (Workspace) wird bei einem nackten `add` benötigt, weil jedes Profil eine `pnpm-workspace.yaml` mitliefert; pnpm
 > behandelt das Profilverzeichnis als Workspace-Root, sodass ein nacktes add mit `ERR_PNPM_ADDING_TO_ROOT` fehlschlägt. Wenn dein Profil
 > den Workspace bereits nutzt, musst du es nicht wiederholen.
 
 ## 🔄 Update / Deinstallation
+
+<details>
+<summary>⌄ Details</summary>
 
 **Auf die neueste Version aktualisieren** (wenn aus dem npm-Release installiert):
 
@@ -303,6 +329,8 @@ dsh web   # restores the official appearance
 
 ---
 
+</details>
+
 ## 🧩 Kompatibilität
 
 | Punkt | Wert |
@@ -315,7 +343,6 @@ dsh web   # restores the official appearance
 > Beim Aktualisieren von DSH die peerDependencies in `package.json` entsprechend erhöhen.
 
 ---
-
 
 <details>
 <summary><b>Funktionsweise / Persistenz / Themes entwickeln & erweitern (zum Aufklappen)</b></summary>
@@ -349,7 +376,7 @@ Dual-Face-Plugin:
   3. rendert das Wallpaper als festen Hintergrund (`z-index:-1`) und stapelt `ctx.theme.overrideTokens(...)`, wodurch die
      Hauptfläche (`--dsw-alias-bg-base`) und die Seitenleiste (`--dsw-specific-sidebar-fill`) transluzent werden;
   4. lauscht auf `theme/change` und färbt den Wallpaper-Überzug beim Skin-/Scheme-Wechsel neu;
-  5. registriert einen eigenen **Settings → 个性化皮肤**-Bereich (`settings.section`) und hängt die sieben
+  5. registriert einen eigenen **Settings → Theme / Aussehen**-Bereich (`settings.section`) und hängt die acht
      Funktionszeilen in den `settings.dreamSkin.item`-Slot ein.
 
 Jeder Skin trägt sein `colorScheme` (`light`/`dark`); dieses Plugin stempelt es auf sein eigenes Wurzelelement
@@ -360,6 +387,9 @@ ui-layout als Inline-Custom-Properties auf `<body>` angewendet.
 
 ## 💼 Hinweise zur Speicherung
 
+<details>
+<summary>⌄ Details</summary>
+
 - Skin & Wallpaper liegen in **drei Ebenen**: Speicher-Cache (korrekter Erstrahmen), Browser-`localStorage` (Präfix `dsh-dream-skin:`) und **Host-Datei** `$DSH_HOME/dream-skin.json`, gelesen/geschrieben über das eigene Loopback-`/dream-skin/api` des Plugins.
 - Die Datei-Ebene macht **Desktop** robust: DSH Desktop erhält bei jedem Start einen neu vom OS zugewiesenen Port, die Origin wechselt also — mit nur `localStorage` wäre alles vergessen. Die Host-Datei überlebt Portwechsel und Neustarts.
 - Warum nicht Host-Einstellungen? Die Host-Einstellungsleitung legt Browser-Clients nur einen Allowlist-Satz von Namespaces offen
@@ -368,6 +398,8 @@ ui-layout als Inline-Custom-Properties auf `<body>` angewendet.
   übersteht Neuladevorgänge.
 
 ---
+
+</details>
 
 ## 🛠️ Entwicklung / Themes erweitern
 
@@ -385,13 +417,15 @@ Das Client-Bundle ist direkt im `__ModuleLoader__`-Format geschrieben (derselben
   hast) und importiere sie dann über die Zeile „Wallpaper" in DSH.
 - **Vorschauen neu generieren**: Vorschauen werden von `scripts/generate-skin-mockups.cjs` (echte Tokens + diffused
   glow) in HTML-Mockups erzeugt und dann mit headless Chrome als `docs/previews/*.png` aufgenommen — führe es nach Änderungen an
-  den Tokens eines Skins erneut aus, damit die Vorschau mit dem echten Skin synchron bleibt. `docs/previews/manifest.json` bindet jedes Bild an drei Fingerabdrücke — ausgelieferte Tokens, Karten-Markup, PNG-Bytes und Pixelgröße — und `npm run previews --check` (ohne Browser) wird rot, wenn sich eine Palette ohne neue Aufnahme ändert, und nennt den Skin; `npm run previews` beendet sich mit einem Fehlercode, wenn kein Headless-Browser gefunden wird, statt null Ausgabe als Erfolg zu werten. Diese PNGs werden **nicht mit dem Paket ausgeliefert**: 2,26 MB README-Dekoration sollte nicht jede Installation herunterladen, `npm pack` schrumpft von 2,5 MB auf 263 kB, und das README lädt die Bilder von GitHub.
+  den Tokens eines Skins erneut aus, damit die Vorschau mit dem echten Skin synchron bleibt. `docs/previews/manifest.json` bindet jedes Bild an drei Fingerabdrücke — ausgelieferte Tokens, Karten-Markup, PNG-Bytes und Pixelgröße — und `npm run previews --check` (ohne Browser) wird rot, wenn sich eine Palette ohne neue Aufnahme ändert, und nennt den Skin; `npm run previews` beendet sich mit einem Fehlercode, wenn kein Headless-Browser gefunden wird, statt null Ausgabe als Erfolg zu werten. Diese PNGs werden **nicht mit dem Paket ausgeliefert**: 2,26 MB README-Dekoration sollte nicht jede Installation herunterladen, `npm pack` schrumpft von 2,5 MB auf 263 kB, und die READMEs laden sie stattdessen vom GitCode-Raw-Host.
 - **Validieren**: `npm test` (VM-Smoke-Tests für Factory-Eval, `apply()` und Pack-Import/Persistenz).
 - **Neu einfärben**: Referenziere die `--dsw-alias-*`-Tokens (vollständiger Vertrag in [`docs/themes-spec.md`](../../docs/themes-spec.md)).
 
-
 </details>
 ## 📌 Roadmap
+
+<details>
+<summary>⌄ Details</summary>
 
 > **Diese Tabelle nennt nur Unfertiges.** Was bereits ausgeliefert ist, steht oben bei „Funktionen" und im [CHANGELOG.md](../../CHANGELOG.md) — denselben Bestand an zwei Orten zu pflegen, driftet zwangsläufig, und dieses Projekt ist schon einmal gedriftet. Diese Tabelle ist die Übersetzung der Roadmap aus dem chinesischen `README.md`; maßgeblich bleibt das chinesische Original.
 > Jeder Eintrag bringt drei Dinge mit: **Motiv** (aus einem echten Issue oder Messdaten, nie aus erdachtem Bedarf), **Größe** (S ≈ ein Abend, M ≈ ein Funktionsrelease, L ≈ erst Entwurf nötig), **Abnahmekriterium** (eine Prüfung, die **scheitern kann** — nicht „fertig, wenn ich es sage"). Erledigtes wird aus dieser Tabelle gelöscht. Der „Nicht geplant"-Abschnitt ist so wichtig wie die Todo-Liste: er erspart Mitwirkenden eine leere Runde.
@@ -434,6 +468,8 @@ Das Client-Bundle ist direkt im `__ModuleLoader__`-Format geschrieben (derselben
 
 ---
 
+</details>
+
 ## 🤝 Mitwirken
 
 Issues und PRs sind willkommen! Bitte lies den [Contributing Guide](../../CONTRIBUTING.md) und folge dem
@@ -454,17 +490,26 @@ Ein Sicherheitsproblem gefunden? Öffne kein öffentliches Issue — siehe die [
 
 ## 🙏 Danksagungen
 
+<details>
+<summary>⌄ Details</summary>
+
 - Architektur- & API-Referenz: das offizielle Client-Paket [ui-theme](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-theme) von DeepSeek Harness.
 - Konzept-Hommage: [Codex-Dream-Skin](https://github.com/Fei-Away/Codex-Dream-Skin).
 
 ---
 
+</details>
+
 ## 📈 Wachstumskurve
 
-> Täglich automatisch aktualisiert (GitHub Actions). Linke Achse: **kumulierte Downloads** (türkis); rechte Achse: **Sternezahl** (violett) — sehr unterschiedliche Größenordnungen, daher zwei unabhängige Y-Achsen.
+> Zwei Achsen: links **Sterne**, rechts **kumulierte Downloads**. Downloads kommen von der npm-API und bleiben **über den Plattformwechsel hinweg durchgehend**; die Sterne zerfielen beim Umzug 2026-11 in zwei Bücher, und **beide werden nie zusammengefügt**.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/stats.png?v=3" alt="Tägliche Wachstumskurve Star × kumulierte Downloads von dsh-dream-skin" width="900"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/stats.png?v=4" alt="dsh-dream-skin: kumulierte Downloads und Sterne; der GitHub-Abschnitt ist am 2026-11-02 versiegelt, der GitCode-Abschnitt beginnt am 11-10 neu" width="900"/>
 </p>
 
-*Die Daten werden alle 24 Stunden gesammelt: Downloads über die [offizielle npm-API](https://api.npmjs.org/downloads/range/2026-08-15:2026-12-31/dsh-dream-skin), Sterne über die [GitHub-API](https://github.com/RevolutionLA/dsh-dream-skin/stargazers).*
+* **Kumulierte Downloads (türkis, durchgehend)** — vom 2026-08-15 bis heute, **119.784 mit Stand 2026-11-13 (abgerechnet)**. npm interessiert ein GitHub-Konto nicht, also blieben weder Historie noch künftige Erfassung betroffen: Dies ist die einzige Linie im Diagramm, die über den Umzug hinweg vollständig ist. npm rechnet mit etwa einem Tag Verzug ab, und „abgerechnet bis“ markiert das echte Ende der Linie.
+* **GitHub-Sterne (violett, versiegelt)** — von 6 am 8-15 auf **301 am 11-02**. Der Endpunkt liefert nach der Sperrung 404, dieser Abschnitt ist daher in `docs/stats-history-github.json` eingefroren; der Collector liest ihn nur und darf ihn nie überschreiben, und die Linie bewegt sich nicht weiter.
+* **Das graue Band (11-03 ~ 11-09)** — das Migrationsfenster. Keine Daten heißt keine Daten: **kein Auffüllen mit Null, keine Verbindungslinie**. 301 direkt mit 1 zu verbinden würde eine Klippe zeichnen, die es nie gab.
+* **GitCode-Sterne (hellviolett, neu gezählt)** — ab dem ersten Stern am 11-10, der neue Host beginnt also bei 1. Das sind zwei Größenordnungen unter 301 und auf der gemeinsamen Achse nur 2 Pixel hoch, deshalb gibt es unten rechts eine eigene **Vergrößerungskarte**.
+* **Woher die Daten kommen** — `node scripts/collect-stats.mjs` holt die npm-Tageszuwächse plus GitCodes `stargazers` (mit `starred_at`, also dieselbe tägliche Kumulierung wie zu GitHub-Zeiten), `node scripts/render-stats-svg.mjs` erzeugt das SVG und `scripts/chart/svg-to-png.mjs` wandelt es in PNG. Nach dem Ende von GitHub Actions läuft die Erfassung über einen **lokalen wöchentlichen Zeitplan-Job**; in Wochen, in denen der Rechner aus ist, bleibt das Diagramm einfach dort stehen, wo es stand, und die Angaben „abgerechnet bis“ / „erzeugt am“ sagen das, statt Echtzeit vorzutäuschen.

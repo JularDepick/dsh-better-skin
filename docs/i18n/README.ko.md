@@ -6,6 +6,13 @@
 
 # dsh-dream-skin 🔮
 
+[![npm](https://img.shields.io/npm/v/dsh-dream-skin.svg?style=for-the-badge&logo=npm&logoColor=white&label=dsh-dream-skin&color=cb3837)](https://www.npmjs.com/package/dsh-dream-skin)
+[![downloads / month](https://img.shields.io/npm/dm/dsh-dream-skin.svg?style=for-the-badge&label=installs%2Fmo&color=0a6aa1)](https://www.npmjs.com/package/dsh-dream-skin)
+![DSH hosts: Web | Desktop](https://img.shields.io/badge/DSH_hosts-Web%20%7C%20Desktop-6f5bd0?style=for-the-badge)
+![8 original themes](https://img.shields.io/badge/8%20original-themes-f08a5a?style=for-the-badge)
+![8 languages](https://img.shields.io/badge/8-languages-2fa37a?style=for-the-badge)
+[![license MIT](https://img.shields.io/npm/l/dsh-dream-skin.svg?style=for-the-badge&label=MIT&color=888)](https://gitcode.com/LLLAAAAA/dsh-dream-skin/blob/main/LICENSE)
+
 **DeepSeek Harness에 절제되고 맑고 질감 있는 얼굴을 입혀드립니다.**
 
 네이티브 스키닝 · wallpaper · accent color · 공유 가능한 theme pack — 전적으로 DSH 공식 `--dsw-*` token 시스템 위에
@@ -40,35 +47,37 @@
 
 ---
 
-## 📸 스크린샷
+## 📸 화면 미리보기
 
-> 목업이 아닌 실제 스크린샷입니다. 왼쪽: skin을 적용한 DSH 화면; 오른쪽: Settings의 전용 **个性化皮肤** 섹션.
+> 대표 이미지는 **호스트 기본 확산광 배경화면** 위의 DeepSeek Harness Desktop 새 세션 실제 스크린샷입니다(0.2.2-rc.3, 2026-11-14 촬영. 개인 워크스페이스 이름이 있는 사이드바는 잘라냈으며 합성·보정 없음). 이전 대표 이미지는 이전 기본 배경화면의 인물 사진을 담고 있어 GitCode가 내용상 미리보기를 거부했고(`raw/main` 302 → `cannot_preview.svg`) 내렸습니다. 이 이미지에는 인물이 없고 실기기에서 그대로 캡처했으며 `raw/main` 은 `200 image/png`, 저장소 파일과 바이트 단위로 동일합니다. 아래는 Settings의 **테마 / 외관** 섹션, 8종 색상 카드는 다음 절에 있습니다.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/preview.png" alt="DSH skin preview" width="46%"/>
-  &nbsp;&nbsp;
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/screenshots/settings.png" alt="Theme section in settings" width="46%"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/hero-default-wallpaper.png" alt="호스트 기본 확산광 배경화면 위의 실제 스크린샷" width="100%"/>
+</p>
+
+<p align="center">
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/screenshots/settings.png" alt="Theme section in settings" width="72%"/>
 </p>
 
 ---
 
 ## 🎨 방법 #1: preset skin 8종 (Mirage 시리즈)
 
-> **방법 #1 · 설치하자마자 우아하게.** **Settings → 个性化皮肤**에서 한 번의 클릭으로 전환합니다. 아래 8종의 미리보기는 각 skin의 **실제 tokens + 전용 diffused-glow 배경**으로
+> **방법 #1 · 설치하자마자 우아하게.** **Settings → 테마 / 외관**에서 한 번의 클릭으로 전환합니다. 아래 8종의 미리보기는 각 skin의 **실제 tokens + 전용 diffused-glow 배경**으로
 > 생성되었습니다 — 보이는 그대로입니다. 클릭하면 정교한 material 디테일을 확대해서 볼 수 있습니다.
 
 <table>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ 차분한 블루<br/><sub>차분하고 깊은 인디고, 절제되고 조용한</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 오로라 틸<br/><sub>선명하고 반투명한 쿨 틸, 자연스러운 차가운 톤</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 성운 퍼플<br/><sub>깊고 은은한 바이올렛-블루, 아련하고 신비로운</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 잉버 앰버<br/><sub>따뜻하고 절제된 앰버 오렌지</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/abyss.png" width="230" alt="abyss"/></a><br/><b>abyss</b> · 🕶️ 차분한 블루<br/><sub>차분하고 깊은 인디고, 절제되고 조용한</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/aurora.png" width="230" alt="aurora"/></a><br/><b>aurora</b> · 🌌 오로라 틸<br/><sub>선명하고 반투명한 쿨 틸, 자연스러운 차가운 톤</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/nebula.png" width="230" alt="nebula"/></a><br/><b>nebula</b> · 🪐 성운 퍼플<br/><sub>깊고 은은한 바이올렛-블루, 아련하고 신비로운</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ember.png" width="230" alt="ember"/></a><br/><b>ember</b> · 🔥 잉버 앰버<br/><sub>따뜻하고 절제된 앰버 오렌지</sub></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 미드나잇 블랙<br/><sub>미니멀한 순수 블랙, 몰입감 있는 OLED</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS 플랫<br/><sub>미니멀한 플랫 화이트, iOS 시스템 그레이 + 절제된 블루</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 클리어 브라이트<br/><sub>맑고 밝은 유리 질감, 반투명 + 블러</sub></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png"><img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 Material Pink<br/><sub>밝고 선명한 핑크, Google Material 플랫 컬러</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/midnight.png" width="230" alt="midnight"/></a><br/><b>midnight</b> · 🌚 미드나잇 블랙<br/><sub>미니멀한 순수 블랙, 몰입감 있는 OLED</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/ivory.png" width="230" alt="ivory"/></a><br/><b>ivory</b> · 📐 iOS 플랫<br/><sub>미니멀한 플랫 화이트, iOS 시스템 그레이 + 절제된 블루</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/mist.png" width="230" alt="mist"/></a><br/><b>mist</b> · 🧊 클리어 브라이트<br/><sub>맑고 밝은 유리 질감, 반투명 + 블러</sub></td>
+    <td align="center"><a href="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png"><img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/previews/rose.png" width="230" alt="rose"/></a><br/><b>rose</b> · 🌸 Material Pink<br/><sub>밝고 선명한 핑크, Google Material 플랫 컬러</sub></td>
   </tr>
 </table>
 
@@ -89,6 +98,7 @@
 | 🪟 **Popup 투명도** | dropdown / overlay / dialog의 하단 채움 투명도를 조절하는 슬라이더, 설정이 유지됩니다. 팝업 바탕 토큰으로 칠해진 면(설정, 플러그인 관리자, 궤적 툴팁, 카드형 오버레이)은 공통으로 가독성 하한(불투명도 92%, 스킨 자체의 들림 면)을 유지하고, 메뉴와 스크림 계통은 계속 전 구간입니다 |
 | 🧩 **로컬 pack 라이브러리** | 가져온 pack을 한곳에 모아둡니다; **적용 / 즐겨찾기 / 삭제**를 한 번의 클릭으로 |
 | 🎲 **Surprise me** | 랜덤으로 다른 테마로 전환합니다; 즐겨찾기에 **별표(star)**를 붙이면 빠르게 전환할 수 있습니다 |
+| 🧹 **기본 설정으로 복원 (11.4.0)** | 「가져오기 및 내보내기」 블록 맨 아래, 두 단계 확인(한 번 더 누르거나 취소할 수 있음). 모든 **설정 항목**을 되돌립니다(슬라이더, 스위치, 스킨, 강조색, 질감, 벽지 수치, **벽지 링크 자체도 초기 이미지(Bing 매일)로 돌아갑니다**). **가져온 테마 팩, 즐겨찾기, 벽지 폴더 경로, 순환 목록은 그대로 둡니다** — 그건 사용자 콘텐츠이지 기본값이 아니기 때문입니다. 저전력 스위치는 "시스템 따름"으로 돌아갑니다 |
 | ✅ **검증 + 롤백** | pack 가져오기 시 형식 / 필수 tokens / 색상 유효성을 검증합니다; 실패하거나 삭제해도 안전하게 되돌아갑니다 |
 
 > 모든 것은 preset 위에 겹쳐집니다. **한 번의 클릭으로 켜고 끄고 DSH 기본 모습으로 되돌릴 수 있으니** — 마음껏
@@ -100,7 +110,7 @@
 
 **이 문장을 DSH에 붙여넣으면 모든 것이 자동으로 설치됩니다:**
 
-> dsh-dream-skin 스킨 플러그인을 설치해 주세요 (https://github.com/RevolutionLA/dsh-dream-skin 또는 npm 패키지 `dsh-dream-skin`), 그리고 DSH Web을 재시작하는 방법을 알려주세요.
+> dsh-dream-skin 스킨 플러그인을 설치해 주세요 (https://gitcode.com/LLLAAAAA/dsh-dream-skin 또는 npm 패키지 `dsh-dream-skin`), 그리고 DSH Web을 재시작하는 방법을 알려주세요.
 
 CLI를 선호하시나요? 명령어 하나면 됩니다:
 
@@ -149,19 +159,23 @@ dsh plugin --profile web add dsh-dream-skin && dsh web
 
 | 기능 | 설명 |
 |------------|-------------|
-| 🎨 **기본 내장 preset 8종 (Mirage)** | **Settings → 个性化皮肤**에서 즉시 전환, light & dark |
+| 🎨 **기본 내장 preset 8종 (Mirage)** | **Settings → 테마 / 외관**에서 즉시 전환, light & dark |
 | 🖼️ **커스텀 wallpaper** | 로컬 이미지 선택 (자동 압축 ≤2MB), **opacity / blur** 조절 |
 | 🧊 **글래스 재질(새틴 / 리퀴드)** | 원클릭으로 유리 질감을 전환합니다. 투명도 슬라이더는 **오른쪽일수록 투명**, 흐림은 배경화면과 유리 표면을 함께 조절 |
+| 🪫 **저전력 모드** | 설정 → 글래스 효과의 체크박스 하나: 모든 유리 흐림과 벽지 흐림을 끄고 큰 반투명면을 단색으로 칠합니다. 창을 두 개 열면 프레임이 떨어지거나 GPU 사용률이 높은 기계를 위한 스위치(issue #110)이며 **세 가지 상태**입니다 — 한 번도 건드리지 않으면 시스템의 "투명도 줄이기"를 자동으로 따르고(macOS 접근성 → 디스플레이 → 투명도 줄이기), 체크한 적이 있으면 선택이 고정되며 행에서 "자동으로 되돌리기"를 쓸 수 있습니다. #110의 M4 실측: 유휴 GPU 23% → 11%, 빠른 스크롤 75-80% → 60-65% |
 | 🖼️ **설치 즉시 완성된 모습** | 첫 설치부터 네뷸라 스킨 + 내장 배경화면 + 조정된 값이 적용되어 재시작만 하면 바로 사용 가능 |
 | 🌤️ **Bing 오늘의 사진(사전 설정)** | 고급 배경화면에 Bing 일일 사진 API가 미리 입력되어 있습니다. 「적용」만 누르면 사용 가능하며 임의의 이미지 URL + 자동 갱신도 지원 |
 | 🔁 **배경화면 순환** | '이미지 URL' 배경화면에서 **링크 목록**(http/https 이미지 링크를 한 줄에 하나씩 최대 20개) 또는 **로컬 폴더**(경로 입력, 이 폴더와 최대 3단계 실제 하위 폴더의 jpg / png / webp / gif / avif / bmp를 읽으며 HEIC, SVG, 숨김 폴더, 심볼릭 링크는 제외, 폴더에서는 '순서대로'가 '폴더 이름순'이 되고, 나중에 넣은 사진도 자동 포함)를 이미지 출처로 골라 5분~7일 간격으로 순서대로 또는 무작위로 바꾸며, '지금 다음 배경화면으로'도 쓸 수 있습니다. 폴더는 플러그인의 호스트 부분이 읽고 선택한 폴더 안의 이미지에만 닿을 수 있습니다. 잘못된 링크나 읽을 수 없는 이미지는 그것만 빠지고, 창이 숨겨져 있는 동안은 바뀌지 않으며(돌아오면 따라잡음), 기본값은 꺼짐입니다 (issue #61) |
 | 🔤 **불투명한 내부 표면** | 카드, 입력창, 메시지 버블이 항상 읽기 쉽게 유지됩니다 — 바랜 느낌 없음 |
 | ↩️ **기본값 복원** | 한 번의 클릭으로 DSH 기본 모습 (시스템 팔로우)으로 복귀 |
-| 💾 **세 겹 저장** | skin & wallpaper를 `localStorage` **+ 호스트 파일**에 저장 — 새로고침은 물론 DSH Desktop이 실행마다 받는 새 포트도 견딥니다 |
+| 💾 **세 겹 저장** | skin & wallpaper를 `localStorage` **+ 호스트 측 `dream-skin.json`**에 저장 — 새로고침은 물론 DSH Desktop이 실행마다 받는 새 포트도 견딥니다 |
 
 ---
 
 ## 🔬 컴포지터 예산 (issue #110)
+
+<details>
+<summary>⌄ 이 섹션 보기</summary>
 
 블러는 "더 무거워 보인다"가 아닙니다. **반투명 패널 하나가 곧 오프스크린 합성 한 번**이고, 창을 두 개 띄우면 두 배가 됩니다. 그래서 여기에는 숫자가 있습니다:
 
@@ -180,7 +194,12 @@ npm run compositor:audit        # 지점별: 줄 번호 / 블러 반경 / 선택
 
 **쓸모 있는 성능 보고에 담아 주세요**: ① 저전력 켜고/끈 느낌, ② `chrome://gpu`의 Compositing 항목, ③ 동시에 띄운 창 수와 화면 수. 관리자 책상에는 M4가 없습니다 — 정적인 절반은 저희가 재지만, 런타임 절반은 당신의 숫자가 필요합니다.
 
+</details>
+
 ## 🧩 어떤 종류의 플러그인인가요
+
+<details>
+<summary>⌄ 이 섹션 보기</summary>
 
 **표준 dual-face "everything-is-a-plugin" `dsh-plugin` — 공식 `ui-theme` 패키지와 똑같이 로드되고 사용됩니다.**
 
@@ -196,12 +215,14 @@ DeepSeek Harness의 모토는 *everything is a plugin*입니다: models, tools, 
 
 - **설치 명령어 = 공식 명령어**: `dsh plugin --profile web add dsh-dream-skin`
 - **공식 확장 포인트 사용**: `ctx.theme` (테마 등록), `ctx.theme.overrideTokens` (오버라이드 레이어),
-  `ctx.slots` (전용 **Settings → 个性化皮肤** 섹션에 UI 마운트).
+  `ctx.slots` (전용 **Settings → 테마 / 외관** 섹션에 UI 마운트).
 - **Manifest 계약이 공식 패키지와 일치**: `dsh.bundle` + `dsh.client` + `exports["./client"]`.
 
 즉, 변두리 스크립트를 설치하는 것이 아닙니다 — DSH 공식 플러그인 시스템 안의 표준 skin 플러그인입니다.
 
 ---
+
+</details>
 
 ## ⚡ 빠른 시작 (3단계)
 
@@ -210,7 +231,7 @@ DeepSeek Harness의 모토는 *everything is a plugin*입니다: models, tools, 
 dsh plugin --profile web add dsh-dream-skin
 # 2. restart
 dsh web
-# 3. open Settings → 个性化皮肤 → pick a skin → done.
+# 3. open Settings → 테마 / 외관 → pick a skin → done.
 ```
 
 > 게시된 npm 패키지를 설치합니다 — 클론 없음. `dsh plugin add`가 workspace 오류를 보고하면 `-w`를 추가하세요.
@@ -233,17 +254,19 @@ dsh plugin --profile web add dsh-dream-skin
 > (번호는 `npm view dsh-dream-skin version`이 그 자리에서 알려줍니다). 데스크톱판은 따로 생각합니다: 그 프로필은
 > **Electron 앱만이 관리**하며 CLI는 단호하게 거부합니다 — 실제로 통하는 길은 [docs/desktop-support.md](../desktop-support.md)에 적혀 있습니다.
 
-### 옵션 B: GitHub에서 (검증된 commit에 고정)
+### 옵션 B: GitCode 소스에서 (검증된 commit에 고정)
 
 ```sh
-dsh plugin --profile web add 'github:RevolutionLA/dsh-dream-skin#<40-char-commit>'
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
+cd dsh-dream-skin && git checkout <40-char-commit>
+dsh plugin --profile web add .
 ```
 
 > 릴리스의 commit에 고정하면 `main`의 새로운 변경 사항이 설치된 복사본을 조용히 바꾸지 않습니다.
 
 ### 옵션 C: Release tarball에서 (오프라인 / git 없음)
 
-[Releases](https://github.com/RevolutionLA/dsh-dream-skin/releases) 페이지에서 `dsh-dream-skin-<version>.tgz`를
+[npm](https://registry.npmjs.org/dsh-dream-skin/) 페이지에서 `dsh-dream-skin-<version>.tgz`를
 다운로드하세요 (빌드된 `lib/client.js`가 포함되어 있어 설치 시 prepare 스크립트가 실행되지 않습니다), 그런 다음:
 
 ```sh
@@ -253,7 +276,7 @@ dsh plugin --profile web add ./dsh-dream-skin-<version>.tgz
 ### 옵션 D: 클론 후 로컬 경로에서 설치 (개발용)
 
 ```sh
-git clone https://github.com/RevolutionLA/dsh-dream-skin.git
+git clone https://gitcode.com/LLLAAAAA/dsh-dream-skin.git
 cd dsh-dream-skin
 dsh plugin --profile web add .
 ```
@@ -268,13 +291,16 @@ dsh web
 dsh --profile web --dump-config | grep -A2 dream-skin   # a dream-skin loader entry should appear
 ```
 
-**Settings → 个性化皮肤**를 열면 **Skins**, **Accent**, **Wallpaper** / **Advanced Wallpaper**, **Theme Packs** 행이 보입니다.
+**Settings → 테마 / 외관**를 열면 **Skins**, **Accent**, **Wallpaper** / **Advanced Wallpaper**, **Theme Packs** 행이 보입니다.
 
 > 단독 `add`에는 `-w` (workspace) 플래그가 필요합니다. 모든 profile이 `pnpm-workspace.yaml`을 포함하고 있어
 > pnpm이 profile 디렉터리를 workspace root로 취급하기 때문에, 단독 add는 `ERR_PNPM_ADDING_TO_ROOT` 오류로 실패합니다.
 > profile이 이미 workspace를 사용 중이라면 다시 추가할 필요가 없습니다.
 
 ## 🔄 업데이트 / 제거
+
+<details>
+<summary>⌄ 이 섹션 보기</summary>
 
 **최신 버전으로 업데이트** (npm 릴리스에서 설치한 경우):
 
@@ -307,6 +333,8 @@ dsh web   # restores the official appearance
 
 ---
 
+</details>
+
 ## 🧩 호환성
 
 | 항목 | 값 |
@@ -319,7 +347,6 @@ dsh web   # restores the official appearance
 > DSH를 업그레이드할 때 `package.json`의 peerDependencies도 그에 맞게 올려주세요.
 
 ---
-
 
 <details>
 <summary><b>작동 방식 / 지속성 / 테마 개발·확장 (클릭하여 펼치기)</b></summary>
@@ -353,7 +380,7 @@ DSH의 테마 시스템은 token 기반입니다: web shell이 `--dsw-*` 디자�
   3. wallpaper를 `z-index:-1` 고정 배경으로 렌더링하고 `ctx.theme.overrideTokens(...)`를 쌓아
      메인 캔버스(`--dsw-alias-bg-base`)와 사이드바(`--dsw-specific-sidebar-fill`)를 반투명하게 만듭니다;
   4. `theme/change`를 수신해 skin / scheme 전환 시 wallpaper wash를 다시 칠합니다;
-  5. 전용 **Settings → 个性化皮肤** 섹션(`settings.section`)을 등록하고 일곱 가지 기능 행을
+  5. 전용 **Settings → 테마 / 외관** 섹션(`settings.section`)을 등록하고 여덟 가지 기능 행을
      `settings.dreamSkin.item` 슬롯 아래에 마운트합니다.
 
 각 skin은 `colorScheme` (`light`/`dark`)을 지니고, 이 플러그인이 그것을 자신의 루트 요소 `<html>`에
@@ -364,6 +391,9 @@ skin이 밝은 쪽 상수를 집어 갔습니다. alias-token 오버라이드는
 
 ## 💼 저장(persistence) 참고 사항
 
+<details>
+<summary>⌄ 이 섹션 보기</summary>
+
 - 스킨과 벽지는 **세 층**으로 저장됩니다: 메모리 캐시(첫 프레임 정확성), 브라우저 `localStorage`(키 접두사 `dsh-dream-skin:`), 그리고 **호스트 파일** `$DSH_HOME/dream-skin.json`(이 플러그인 자체의 루프백 `/dream-skin/api`로 읽기/쓰기).
 - 데스크톱에서 이 파일 층이 결정적입니다: DSH Desktop은 실행마다 OS가 새 포트를 할당해 origin이 바뀌므로 `localStorage`만 있으면 상태를 모두 잃습니다. 포트 변경·재시작을 넘어서는 정식 상태는 호스트 파일입니다.
 - 왜 Host 설정을 사용하지 않나요? Host 설정 채널은 브라우저 클라이언트에 허용 목록(allowlist)에 있는 네임스페이스만
@@ -372,6 +402,8 @@ skin이 밝은 쪽 상수를 집어 갔습니다. alias-token 오버라이드는
   `localStorage`는 그 경계와 일치하며 새로고침 후에도 유지됩니다.
 
 ---
+
+</details>
 
 ## 🛠️ 개발 / 테마 확장
 
@@ -389,13 +421,15 @@ skin이 밝은 쪽 상수를 집어 갔습니다. alias-token 오버라이드는
   "Wallpaper" 행에서 가져오세요.
 - **미리보기 재생성**: 미리보기는 `scripts/generate-skin-mockups.cjs`가 (실제 tokens + diffused glow) HTML 목업으로
   생성한 뒤, headless Chrome으로 `docs/previews/*.png`로 캡처합니다 — skin의 tokens를 변경한 뒤 다시 실행해
-  미리보기를 실제 skin과 동기화하세요. `docs/previews/manifest.json`이 각 이미지를 세 가지 지문(출시 tokens·카드 마크업·PNG 바이트와 픽셀 크기)에 고정하고, 팔레트만 바꾸고 다시 촬영하지 않으면 `npm run previews --check`(브라우저 불필요)가 빨간불이 되며 어느 skin인지 알려줍니다. 헤드리스 브라우저를 찾지 못하면 `npm run previews`는 비영(非零)으로 종료하며, 0 산출을 성공으로 보지 않습니다. 이 PNG들은 **패키지에 포함되지 않습니다**: 2.26 MB의 README 장식을 모든 사용자가 내려받게 할 수는 없기 때문이며, `npm pack`은 2.5 MB에서 263 kB로 줄고 README는 GitHub에서 이미지를 불러옵니다.
+  미리보기를 실제 skin과 동기화하세요. `docs/previews/manifest.json`이 각 이미지를 세 가지 지문(출시 tokens·카드 마크업·PNG 바이트와 픽셀 크기)에 고정하고, 팔레트만 바꾸고 다시 촬영하지 않으면 `npm run previews --check`(브라우저 불필요)가 빨간불이 되며 어느 skin인지 알려줍니다. 헤드리스 브라우저를 찾지 못하면 `npm run previews`는 비영(非零)으로 종료하며, 0 산출을 성공으로 보지 않습니다. 이 PNG들은 **패키지에 포함되지 않습니다**: 2.26 MB의 README 장식을 모든 사용자가 내려받게 할 수는 없기 때문이며, `npm pack`은 2.5 MB에서 263 kB로 줄고 README는 GitCode raw 호스트에서 이미지를 불러옵니다.
 - **검증**: `npm test` (factory eval, `apply()`, pack import/저장을 포함한 VM smoke 테스트).
 - **리페인트**: `--dsw-alias-*` tokens를 참조하세요 (전체 계약은 [`docs/themes-spec.md`](../../docs/themes-spec.md)에).
 
-
 </details>
 ## 📌 로드맵
+
+<details>
+<summary>⌄ 이 섹션 보기</summary>
 
 > **이 표는 끝내지 않은 항목만 담습니다.** 이미 제공한 기능은 위의「주요 기능」절과 [CHANGELOG.md](../../CHANGELOG.md)에 있습니다. 같은 내용을 두 곳에 두면 반드시 어긋나고, 이 프로젝트도 실제로 한 번 어긋났습니다. 이 표는 중국어판 `README.md`의 Roadmap을 번역한 것이며, 원본인 중국어판이 기준입니다.
 > 각 항목은 세 가지를 반드시 함께 적습니다: **동기**(실제 issue 또는 실측 데이터. 상상한 수요는 적지 않음), **규모**(S ≈ 하룻밤, M ≈ 기능 릴리스 한 번, L ≈ 코드 전에 설계가 필요), **검수 기준**(**실패할 수 있는** 검사. "했다"는 말만으로 끝나지 않음). 항목이 끝나면 이 표에서 지웁니다. 「하지 않는 일」란은 할 일 목록만큼 중요합니다 — 기여자가 헛도는 한 바퀴를 막아 주기 때문입니다.
@@ -438,6 +472,8 @@ skin이 밝은 쪽 상수를 집어 갔습니다. alias-token 오버라이드는
 
 ---
 
+</details>
+
 ## 🤝 기여하기
 
 Issues와 PR을 환영합니다! [기여 가이드](../../CONTRIBUTING.md)를 읽고 [행동 강령](../../CODE_OF_CONDUCT.md)을
@@ -458,18 +494,27 @@ Issues와 PR을 환영합니다! [기여 가이드](../../CONTRIBUTING.md)를 �
 
 ## 🙏 감사의 말
 
+<details>
+<summary>⌄ 이 섹션 보기</summary>
+
 - 아키텍처 & API 참고: 공식 DeepSeek Harness
   [ui-theme](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/client/ui-theme) 클라이언트 패키지.
 - 컨셉 오마주: [Codex-Dream-Skin](https://github.com/Fei-Away/Codex-Dream-Skin).
 
 ---
 
+</details>
+
 ## 📈 성장 곡선
 
-> 매일 자동 업데이트(GitHub Actions). 왼쪽 축: **누적 다운로드 수**(청록); 오른쪽 축: **Star 수**(보라) — 규모가 크게 달라 각각 독립된 이중 축을 사용합니다.
+> 이중 축: 왼쪽 **Star**, 오른쪽 **누적 다운로드 수**. 다운로드는 npm 공식 API에서 오며 **플랫폼 이전을 가로질러 연속**입니다. Star는 2026-11 이전 과정에서 두 개의 장부로 나뉘었고, **둘을 이어 붙이지 않습니다**.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/RevolutionLA/dsh-dream-skin/main/docs/stats.png?v=3" alt="dsh-dream-skin 매일 Star × 누적 다운로드 수 성장 곡선" width="900"/>
+  <img src="https://raw.atomgit.com/LLLAAAAA/dsh-dream-skin/raw/main/docs/stats.png?v=4" alt="dsh-dream-skin 누적 다운로드 수와 Star: GitHub 구간은 2026-11-02에 동결, GitCode 구간은 11-10부터 다시 집계" width="900"/>
 </p>
 
-*데이터는 24시간마다 자동 수집됩니다: 다운로드 수는 [npm 공식 API](https://api.npmjs.org/downloads/range/2026-08-15:2026-12-31/dsh-dream-skin), Star 수는 [GitHub API](https://github.com/RevolutionLA/dsh-dream-skin/stargazers)에서 가져옵니다.*
+* **누적 다운로드(청록, 연속)** — 2026-08-15부터 현재까지, **2026-11-13 정산 기준 119,784회**. npm은 GitHub 계정과 무관하므로 과거 기록도 앞으로의 수집도 영향을 받지 않았습니다. 이 그림에서 이전을 가로질러 완전한 선은 이것 하나뿐입니다. npm 정산에는 약 하루 지연이 있고, 그림의 "정산 기준"이 이 선의 실제 끝입니다.
+* **GitHub Star(보라, 동결)** — 8-15의 6개에서 **11-02의 301개**까지. 계정 정지 후 이 엔드포인트는 404를 반환하므로 이 구간은 `docs/stats-history-github.json`에 동결되어 있고, 수집 스크립트는 **읽기 전용**이라 다시 쓰지 않습니다. 선도 더 나아가지 않습니다.
+* **가운데 회색 띠(11-03 ~ 11-09)** — 이전 기간입니다. 데이터가 없는 것은 정말 없기 때문이며, **0으로 채우지도 선을 잇지도 않습니다**. 301을 그대로 1에 이으면 실제로 없었던 절벽을 그리게 됩니다.
+* **GitCode Star(밝은 보라, 다시 집계)** — 11-10의 첫 star부터 세므로 새 호스트는 1에서 시작합니다. 301과는 두 자릿수 차이라 같은 축에서는 높이가 2픽셀뿐이므로, 오른쪽 아래에 **확대 카드**를 따로 두었습니다.
+* **데이터 출처** — `node scripts/collect-stats.mjs`가 npm 일별 증분과 GitCode의 `stargazers`(`starred_at` 포함이라 일별 누적 알고리즘이 GitHub 시절과 같습니다)를 가져오고, `node scripts/render-stats-svg.mjs`가 SVG를, `scripts/chart/svg-to-png.mjs`가 PNG를 만듭니다. GitHub Actions가 멈춘 뒤에는 **로컬 매주 예약 작업**이 수집을 돌립니다. 기기가 꺼져 있는 주에는 그림이 그 주에 그대로 멈추고, "정산 기준"과 "생성" 두 날짜가 그 사실을 알려 주며 실시간인 척하지 않습니다.

@@ -232,17 +232,38 @@ const REQUIRED_TOKENS = [
 // badge background and a focus ring), so it is a real painted surface and
 // belongs in the `tints` scoring surface.
 //
-// What the same method DOES find is four host slots that nobody consumes —
+// What the same method DID find is four host slots that nobody consumes —
 // not on the host side and not on ours. They are recorded below rather than
 // deleted: the host declares them, so any consumer we cannot see (a desktop
 // shell, a third-party plugin, a later host build) gets the skin's value
 // instead of the host neutral. What must not happen is counting them among
 // VERIFIED surfaces, and the check's report line says so out loud.
 //
+// One of the four left on 2026-11-02, when the census was re-taken against
+// 0.2.1-rc.5: `--dsw-specific-bubble-highlight` measures 1 consumer there —
+// `dsh-experimental-session-inspector` paints its chat-reveal highlight with it
+// and reads it back through `getComputedStyle` — where rc.1 measured 0. So it is
+// no longer an allowlisted slot but a host-painted surface, and the gate that
+// demands 0 consumers of every entry is what forced the reclassification; the
+// allowlist cannot quietly outlive the measurement it was written from.
+//
 // `scripts/data/host-token-census.json` is the frozen host measurement
 // (regenerate with `node scripts/host-consumers.cjs`); the plugin side is read
 // live out of lib/client.js, so this gate never needs the host installed.
 const CENSUS = require('./data/host-token-census.json');
+
+/**
+ * Host slots the CURRENT host retired but a SUPPORTED older host really read
+ * (2026-11-14, host 0.2.2-rc.1). The census is a snapshot of ONE installed host:
+ * when that host drops a token, the row disappears and the consumer check would
+ * call a token dead that older users still paint with. This is the opposite of
+ * FORWARD_HOST_SLOTS (a token that is EARLY) — it is a token that is LATE.
+ *
+ * The measurements are pinned to a specific archived census commit and replayed
+ * by tests/skin.quality.test.cjs; an entry with no real archived consumer, or one
+ * whose token reappears in the current census, reddens by name.
+ */
+const RETIRED_HOST_SLOTS = require('./data/retired-host-slots.json').entries;
 
 /** Host slots the host declares but nobody consumes. Reason is mandatory. */
 const UNCONSUMED_HOST_SLOTS = {
@@ -251,9 +272,7 @@ const UNCONSUMED_HOST_SLOTS = {
   '--dsw-alias-button-primary-dimmed':
     'same measurement; graded by the `accent` check as the dimmed button fill',
   '--dsw-specific-tip':
-    'the host paints tooltips from --dsw-alias-tooltip-bg instead; kept because it is a host-declared rung of the elevation ladder',
-  '--dsw-specific-bubble-highlight':
-    'host declares, nothing reads; shipped for palette completeness'
+    'the host paints tooltips from --dsw-alias-tooltip-bg instead; kept because it is a host-declared rung of the elevation ladder'
 };
 
 /**
@@ -385,6 +404,9 @@ function auditSkin(skin, options = {}) {
   const checks = [];
   const add = (c) => { checks.push(c); return c; };
   const pluginSrc = options.pluginSource != null ? options.pluginSource : null;
+  // Overridable so the gate can prove the retired-slot category is load-bearing:
+  // passing `{}` must make the legacy token unjustified again.
+  const retiredSlots = options.retiredSlots != null ? options.retiredSlots : RETIRED_HOST_SLOTS;
 
   // Coverage first: a missing token makes every later measurement a lie
   // (the host would silently fall back to its own built-in palette).
@@ -439,7 +461,10 @@ function auditSkin(skin, options = {}) {
   // Consumer evidence (issue #81). Every token THIS skin ships — not just the
   // required set, so a skin that invents an extra token is caught too — must be
   // justified by a reader: on the host side (frozen census) or on ours (live
-  // scan of the bundle), or be an explicitly declared unconsumed host slot.
+  // scan of the bundle), or by an explicitly declared slot with a measurement.
+  // Slots come in three honest flavours, each with its own falsifiable gate:
+  // unconsumed on THIS host, shipped AHEAD of this host, or RETIRED by this host
+  // but still read by an older host we support.
   {
     const c = add(makeCheck("token-consumers", ""));
     const shipped = Object.keys(tokens || {});
@@ -447,6 +472,7 @@ function auditSkin(skin, options = {}) {
     const pluginRead = [];
     const declared = [];
     const forward = [];
+    const retired = [];
     const unjustified = [];
     for (const t of shipped) {
       const row = CENSUS.tokens[t];
@@ -454,17 +480,21 @@ function auditSkin(skin, options = {}) {
       else if (pluginConsumerCount(t, pluginSrc) > 0) pluginRead.push(t);
       else if (UNCONSUMED_HOST_SLOTS[t]) declared.push(t);
       else if (FORWARD_HOST_SLOTS[t]) forward.push(t);
+      else if (retiredSlots[t]) retired.push(t);
       else unjustified.push(t);
     }
     if (unjustified.length) {
       fail(c, `token(s) with no host consumer, no plugin consumer and no declaration: ${unjustified.join(", ")}`);
     } else {
-      // Phrased so the line cannot be quoted as "N verified surfaces": the
-      // declared slots are unverified by construction and are named.
+      // Phrased so the line cannot be quoted as "N verified surfaces": every
+      // declared slot is an EXCUSE, not a measurement, so each one is named.
       const bits = [`${hostRead.length} host-consumed`, `${pluginRead.length} plugin-owned`];
       if (declared.length) bits.push(`${declared.length} declared-unconsumed host slot(s) (${declared.join(", ")})`);
       if (forward.length) {
         bits.push(`${forward.length} declared for a newer host (${forward.map((t) => `${t}@${FORWARD_HOST_SLOTS[t].since}`).join(", ")})`);
+      }
+      if (retired.length) {
+        bits.push(`${retired.length} retired-by-this-host slot(s), pinned to an older census (${retired.join(", ")})`);
       }
       c.detail = `${shipped.length} tokens justified — ${bits.join(", ")}`;
     }
@@ -1071,7 +1101,7 @@ function auditCatalog(skins) {
 if (require.main !== module) {
 	// Imported by tests/skin.quality.test.cjs, which needs the rubric as a
 	// library (and a way to prove the rubric can actually fail).
-	module.exports = { auditSkin, auditCatalog, extractSkins, T, REQUIRED_TOKENS, CLIENT, CENSUS, UNCONSUMED_HOST_SLOTS, FORWARD_HOST_SLOTS, pluginConsumerCount };
+	module.exports = { auditSkin, auditCatalog, extractSkins, T, REQUIRED_TOKENS, CLIENT, CENSUS, UNCONSUMED_HOST_SLOTS, FORWARD_HOST_SLOTS, RETIRED_HOST_SLOTS, pluginConsumerCount };
 	return;
 }
 

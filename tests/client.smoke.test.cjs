@@ -412,7 +412,12 @@ function buildSandbox(overrides = {}) {
 	};
 }
 
-function makeApplyContext(harness, { captureActions = false } = {}) {
+// The default models a host WITHOUT the `settings.section.icon` seat — that is the
+// contract these 181 smoke cases were written against. Flipping the default to
+// "seat present" silently reroutes every one of them and hides nav-hook regressions
+// behind an opt-out; the seat-present path is instead covered explicitly, with a
+// reverse mutation, in tests/nav-icon-slot.test.cjs.
+function makeApplyContext(harness, { captureActions = false, iconSlot = false } = {}) {
 	const theme = {
 		register(def) {
 			const id = def.id;
@@ -429,7 +434,7 @@ function makeApplyContext(harness, { captureActions = false } = {}) {
 	return {
 		theme,
 		slots: {
-			inject(n, f) { harness.slots.count++; f(); },
+			inject(n, f) { harness.slots.count++; if (n !== 'settings.section.icon' || iconSlot) f(); },
 			register(desc, _Component) {
 				// The real slot machinery calls desc.inject(actions) with the store's
 				// bound action bag (which the plugin binds to wallpaperBound etc.) and
@@ -1287,7 +1292,10 @@ test('all locale dictionaries are complete and keep placeholders', () => {
 		{ prefix: 'material.', ids: ['frosted', 'liquid'] },
 		{ prefix: 'material.', ids: ['frosted', 'liquid'], suffix: '.desc' },
 		// FOLDER_ERROR_KEYS maps each host error code to one of these (the code picks the key at run time).
-		{ prefix: 'bg2.rotationFolder', ids: ['Unset', 'NotAbsolute', 'Missing', 'NotDirectory', 'Unreadable', 'HostDown'] }
+		{ prefix: 'bg2.rotationFolder', ids: ['Unset', 'NotAbsolute', 'Missing', 'NotDirectory', 'Unreadable', 'HostDown'] },
+		// m06450: openFolderPicker reports a host with no chooser by STORING this key — the row renders
+		// every hint through t(formHint) — so it is reached at run time and never as a literal t("…").
+		{ prefix: 'bg2.dir', ids: ['Unsupported'] }
 	];
 	const reachable = (key) => {
 		if (literalUses.has(key)) return true;
@@ -2537,6 +2545,19 @@ test('#80: the glass scheme attribute is stamped at mount and follows the active
 	assert.ok(attrs.has('data-dsh-dream-skin-scheme'));
 });
 
+/**
+ * A settings dialog as the nav hook now reads it: the hook scans `[role="dialog"]` once
+ * and then asks EACH dialog for its own `nav button` subtree, so a dialog mock has to
+ * answer that scoped query — a bare `{role:'dialog'}` would make the scoped call throw
+ * and the whole scan abort, which is a fixture artefact rather than a product finding.
+ * `own` is the list of buttons that really live inside this dialog; a nested dialog is
+ * modelled by giving the outer one a list that includes the inner one's buttons, which
+ * is exactly what a real descendant query returns.
+ */
+function dialogOf(own) {
+	return { role: 'dialog', querySelectorAll: (sel) => (sel === 'nav button' ? own : []) };
+}
+
 test('10.5.0: the settings-nav icon hook is idempotent and self-reports through the status snapshot', async () => {
 	// The same audit found the icon IIFE — which sits OUTSIDE the loader's downgrade
 	// path — installing a second sheet AND a second body observer on a re-evaluated
@@ -2587,7 +2608,7 @@ test('10.5.0: the settings-nav icon hook is idempotent and self-reports through 
 		querySelector: () => null,
 		querySelectorAll: (sel) => {
 			if (sel === '[role="dialog"] nav button') return buttons;
-			if (sel === '[role="dialog"]') return [{ role: 'dialog' }];
+			if (sel === '[role="dialog"]') return [dialogOf(buttons)];
 			// Faithful `style#id`: only STYLE elements with that id match, and the lookup
 			// sees the whole document, not just the nodes this mock happens to hold.
 			if (sel === 'style#' + SHEET) return doc.head.children.concat(doc.body.children, [hostile])
@@ -2706,7 +2727,7 @@ test('10.5.0: the nav hook stays live when the window gets no animation frames',
 		querySelector: () => null,
 		querySelectorAll: (sel) => {
 			if (sel === '[role="dialog"] nav button') return buttons;
-			if (sel === '[role="dialog"]') return [{ role: 'dialog' }];
+			if (sel === '[role="dialog"]') return [dialogOf(buttons)];
 			if (sel === 'style#' + SHEET) return doc.head.children.concat(doc.body.children)
 				.filter((el) => el && el.id === SHEET && String(el.tagName || 'STYLE').toUpperCase() === 'STYLE');
 			return [];
@@ -2772,7 +2793,7 @@ test('10.5.0: a nav hook that ran before <body> existed arms itself on DOMConten
 		querySelector: () => null,
 		querySelectorAll: (sel) => {
 			if (sel === '[role="dialog"] nav button') return doc.body ? buttons : [];
-			if (sel === '[role="dialog"]') return doc.body ? [{ role: 'dialog' }] : [];
+			if (sel === '[role="dialog"]') return doc.body ? [dialogOf(buttons)] : [];
 			if (sel === 'style#' + SHEET) return doc.head.children.filter((el) => el && el.id === SHEET);
 			return [];
 		},
@@ -2828,7 +2849,7 @@ function makeNavHookDoc(SHEET) {
 		querySelector: () => null,
 		querySelectorAll: (sel) => {
 			if (sel === '[role="dialog"] nav button') return buttons;
-			if (sel === '[role="dialog"]') return [{ role: 'dialog' }];
+			if (sel === '[role="dialog"]') return [dialogOf(buttons)];
 			if (sel === 'style#' + SHEET) return doc.head.children.concat(doc.body.children)
 				.filter((el) => el && el.id === SHEET && String(el.tagName || 'STYLE').toUpperCase() === 'STYLE');
 			return [];
@@ -2838,6 +2859,108 @@ function makeNavHookDoc(SHEET) {
 	};
 	return { doc, marked, buttons };
 }
+
+// ---------------------------------------------------------------------------
+// GitCode issue #5, blue-team clue 2: `sync()` used to run TWO full-document scans
+// per wake (`[role="dialog"] nav button` and `[role="dialog"]`). Measured in headless
+// Chrome on the shipped IIFE, the pair cost 1.47ms per wake at 60k DOM nodes — 88ms of
+// main thread per second at 60Hz. The scan now reads the dialog list ONCE and asks each
+// dialog for its own `nav button` subtree: 0.59ms per wake, a 60% cut, with identical
+// counts and identical marking. Both counts stay LIVE re-reads (T6 requires it of
+// `sheets`; `dialogs` is what separates "panel open" from "panel closed"), so the
+// blue team's "sample the diagnostics less often" is NOT what this does.
+//
+// Two doors, two separate mutation legs below: the dedup that keeps a nested row from
+// being counted twice, and the single-full-scan property that IS the optimization.
+// ---------------------------------------------------------------------------
+test('issue #5 clue 2: one full-document scan per wake, and a nested nav row is painted once', async () => {
+	const SHEET = 'dsh-dream-skin-nav-icon';
+	const MARK = 'data-dsh-dream-skin-nav';
+	const painted = [];
+	const btn = (label) => ({
+		textContent: label,
+		setAttribute(k, v) { this[k] = v; if (k === MARK && painted.indexOf(this) === -1) painted.push(this); },
+		removeAttribute(k) { if (k === MARK) { const i = painted.indexOf(this); if (i >= 0) painted.splice(i, 1); } delete this[k]; }
+	});
+	const oursOuter = btn('个性化皮肤');
+	const plain = btn('常规');
+	const oursInner = btn('Theme / Appearance');
+	const fullScans = [];
+	const scopedScans = [];
+	// Faithful descendant semantics: the OUTER dialog's `nav button` query returns its own
+	// rows AND the inner dialog's, because the inner dialog really is inside it. A fixture
+	// that gave each dialog only its own rows could not see the double-count at all.
+	const scoped = (own) => ({ role: 'dialog', querySelectorAll: (sel) => {
+		if (sel !== 'nav button') return [];
+		scopedScans.push(own);
+		return own;
+	} });
+	const inner = scoped([oursInner]);
+	const outer = scoped([oursOuter, plain, oursInner]);
+	const observers = [];
+	class MO { constructor(fn) { this.fn = fn; observers.push(this); } observe(t, o) { this.target = t; this.opts = o; } disconnect() {} }
+	const doc = {
+		body: makeEl(), head: makeEl(),
+		documentElement: { style: { setProperty() {} }, setAttribute() {}, removeAttribute() {} },
+		createElement: (tag) => { const el = makeEl(); el.tagName = String(tag || '').toUpperCase(); return el; },
+		createTextNode: () => ({}),
+		querySelector: () => null,
+		querySelectorAll: (sel) => {
+			if (sel === '[role="dialog"]' || sel === '[role="dialog"] nav button') {
+				fullScans.push(sel);
+				return sel === '[role="dialog"]' ? [outer, inner] : [oursOuter, plain, oursInner];
+			}
+			if (sel === 'style#' + SHEET) return doc.head.children.concat(doc.body.children)
+				.filter((el) => el && el.id === SHEET && String(el.tagName || 'STYLE').toUpperCase() === 'STYLE');
+			return [];
+		},
+		getElementById: (id) => doc.head.children.concat(doc.body.children).find((el) => el && el.id === id) || null,
+		addEventListener() {}
+	};
+	const mount = (code) => {
+		fullScans.length = 0; scopedScans.length = 0; painted.length = 0; observers.length = 0;
+		doc.head.children.length = 0; doc.body.children.length = 0;
+		const h = buildSandbox({ code, document: doc, MutationObserver: MO, console: { warn() {}, log() {}, error() {} } });
+		return { h, nav: () => h.window.__DSH_DREAM_SKIN_NAV__, wake: async () => {
+			const mo = observers.find((o) => o.opts && o.opts.characterData === true);
+			mo.fn();
+			await sleep(200);
+		} };
+	};
+
+	const page = mount(null);
+	// Intermediate point: the arm pass already ran one sync.
+	assert.equal(page.nav().dialogs, 2, 'both dialogs are counted');
+	assert.equal(page.nav().buttons, 3, 'the shared row is counted ONCE, not once per dialog');
+	assert.equal(page.nav().marked, 2, 'our two rows are marked');
+	assert.deepEqual(painted.slice(), [oursOuter, oursInner], 'and each is painted exactly once');
+	assert.deepEqual(fullScans.slice(), ['[role="dialog"]'],
+		'exactly ONE full-document scan, and it is the dialog list — the combined descendant selector is never asked');
+	assert.equal(scopedScans.length, 2, 'the nav work happened inside each dialog subtree');
+
+	// Final point: a second wake must not accumulate a second full scan per wake.
+	await page.wake();
+	assert.deepEqual(fullScans.slice(), ['[role="dialog"]', '[role="dialog"]'], 'one full scan per wake, still');
+	assert.equal(page.nav().buttons, 3, 'and the union count is stable across wakes');
+	assert.equal(page.nav().marked, 2, 'marks are stable too');
+
+	// Leg 1 — remove the dedup only. The shared row is then counted twice.
+	const noDedup = CODE.replace('          if (seen.has(b)) continue\n          seen.add(b)\n', '');
+	assert.notEqual(noDedup, CODE, 'the dedup lines have to exist for this to be a mutation');
+	const d = mount(noDedup);
+	assert.equal(d.nav().dialogs, 2, 'the dialog count is untouched by this mutation');
+	assert.equal(d.nav().buttons, 4, 'without the dedup the nested row is counted once per dialog — the union is lost');
+
+	// Leg 2 — re-introduce ONE redundant full-document scan, leaving everything else alone.
+	// This is the cost the optimization removes, so it is the property worth pinning.
+	const twoScans = CODE.replace('      dialogs = dialogList.length\n',
+		'      dialogs = document.querySelectorAll("[role=\\"dialog\\"]").length\n');
+	assert.notEqual(twoScans, CODE, 'the dialog-count line has to exist for this to be a mutation');
+	const t = mount(twoScans);
+	assert.equal(t.nav().dialogs, 2, 'the count is still right — this mutation is about COST, not correctness');
+	assert.equal(t.nav().buttons, 3, 'and the marking is unchanged');
+	assert.equal(fullScans.length, 2, 'a redundant full-document scan is back: two per wake instead of one');
+});
 
 test('10.5.0 (T9a): unloading the fiber disposes the nav hook — observer disconnected, marks lifted, sheet removed, armed:false', async () => {
 	// T9 (adversarial review 10.5.0): the nav IIFE is page-scope and outlives the
@@ -7472,7 +7595,7 @@ function mkProbeImage(probes, mode) {
 const EMPTY_NOTICES = [];
 
 /** Boot the plugin with a rotation config, a controllable preload and a capturable tick. */
-function bootRotation({ urls = [ROT_A, ROT_B, ROT_C], current = ROT_A, kind = 'url', rotation = {}, refresh = null, mode = 'ok', visibility, date, seed = {}, fetch: fetchOverride, setTimeout: timeoutOverride } = {}) {
+function bootRotation({ urls = [ROT_A, ROT_B, ROT_C], current = ROT_A, kind = 'url', rotation = {}, refresh = null, mode = 'ok', visibility, date, seed = {}, fetch: fetchOverride, setTimeout: timeoutOverride, code } = {}) {
 	const probes = [];
 	const listeners = {};
 	let tick = null;
@@ -7493,6 +7616,7 @@ function bootRotation({ urls = [ROT_A, ROT_B, ROT_C], current = ROT_A, kind = 'u
 		...(date ? { Date: date } : {}),
 		...(fetchOverride ? { fetch: fetchOverride, AbortController } : {}),
 		...(timeoutOverride ? { setTimeout: timeoutOverride } : {}),
+		...(code ? { code } : {}),
 		window: {
 			setInterval: (fn) => { tick = fn; return 11; },
 			clearInterval: () => { tick = null; }
@@ -8007,11 +8131,12 @@ async function startFolderHost(t, names = ['a.png', 'b.png', 'c.png']) {
 }
 
 /** Boot the plugin in folder mode against `host`, with the folder saved and rotation switched on. */
-function bootFolder(host, { current = null, rotation = {}, kind = 'url', mode = 'ok', fetch: fetchImpl, setTimeout: timeoutImpl, visibility, date, seed = {} } = {}) {
+function bootFolder(host, { current = null, rotation = {}, kind = 'url', mode = 'ok', fetch: fetchImpl, setTimeout: timeoutImpl, visibility, date, seed = {}, code } = {}) {
 	return bootRotation({
 		urls: [], current, kind, mode, visibility, date, fetch: fetchImpl || host.hostFetch, setTimeout: timeoutImpl,
 		rotation: rotation === null ? null : { source: 'folder', ...rotation },
-		seed: { [FOLDER_KEY]: host.photos, ...seed }
+		seed: { [FOLDER_KEY]: host.photos, ...seed },
+		...(code ? { code } : {})
 	});
 }
 const folderName = (url) => decodeURIComponent((FOLDER_URL_RE.exec(url) || [])[1] || '');
@@ -8101,7 +8226,7 @@ test('folder rotation: saving a folder reaches the host before the listing is as
 	nodeFs.mkdirSync(other);
 	for (const [i, n] of ['x.png', 'y.png', 'z.png'].entries()) nodeFs.writeFileSync(nodePath.join(other, n), Buffer.from([1, 2, 3, i]));
 	const r = bootFolder(host, { rotation: { on: 0, lastRotatedAt: Date.now() } });
-	await sleep(60);
+	await sleep(0); // 零等待：boot probe 尚未落定，保存必须自己把状态送上去
 	const view = () => r.h.storeStates['dream-skin-wallpaper-advanced'].rotation;
 	// The host's state file still names the OLD folder (2 images). Saving the new one must make the
 	// listing see the NEW one (3 images): the write is debounced, so the save has to flush it first.
@@ -8152,6 +8277,36 @@ test('folder rotation: saving a folder reaches the host before the listing is as
 	await r.adv.setRotationFolder(other);
 	assert.equal(r.cfg().on, 0, 'a folder that can no longer supply two images switches the schedule off');
 	assert.deepEqual(r.alerts, ['bg2.rotationNeedTwo']);
+});
+
+test('folder rotation: mutation — dropping the parked push makes a zero-wait save list the OLD folder', async (t) => {
+	// The zero-wait case above is only a real gate if the OLD behaviour fails it.
+	// Put `if (!hostProbeSettled) return;` back and the listing must go back to
+	// reading the previous folder (2 images) instead of the one just saved (3).
+	const parked = [
+		'\t\t\tif (!hostProbeSettled) {',
+		'\t\t\t\tpendingHostSync = true;',
+		'\t\t\t\tawait hostProbeDone;',
+		'\t\t\t\t// A settled exit saw pendingHostSync and armed its own 200ms debounce.',
+		'\t\t\t\t// This push already carries every writtenKey, so cancel that duplicate.',
+		'\t\t\t\tpendingHostSync = false;',
+		'\t\t\t\tif (hostSyncTimer !== null) {',
+		'\t\t\t\t\tclearTimeout(hostSyncTimer);',
+		'\t\t\t\t\thostSyncTimer = null;',
+		'\t\t\t\t}',
+		'\t\t\t}'
+	].join('\n');
+	assert.ok(CODE.includes(parked), 'the parked-push block must still exist for this mutation to mean anything');
+	const patched = CODE.replace(parked, '\t\t\tif (!hostProbeSettled) return;');
+	assert.notEqual(patched, CODE, 'the mutation must actually change the bundle');
+
+	const host = await startFolderHost(t, ['a.png', 'b.png']);
+	const other = nodePath.join(host.root, 'other');
+	nodeFs.mkdirSync(other);
+	for (const [i, n] of ['x.png', 'y.png', 'z.png'].entries()) nodeFs.writeFileSync(nodePath.join(other, n), Buffer.from([1, 2, 3, i]));
+	const r = bootFolder(host, { rotation: { on: 0, lastRotatedAt: Date.now() }, code: patched });
+	const answer = await r.adv.setRotationFolder(other);
+	assert.equal(answer.files.length, 2, 'without the parked push the listing is of the OLD folder again');
 });
 
 test('folder rotation: no host means no rotation, a spent interval and a stated reason — the wallpaper stays', async (t) => {
@@ -8250,6 +8405,22 @@ test('folder rotation: switching source, long names, clearing the wallpaper and 
 	for (let i = 0; i < 5; i++) { const b = r.url(); await r.adv.rotateNow(); await until(() => r.url() !== b, 'next image'); seen.add(folderName(r.url())); }
 	assert.ok(!seen.has(long), 'the over-long name never becomes a link');
 	assert.deepEqual([...seen].sort(), ['a.png', 'b.png'], 'the rest rotate');
+	// m02127 (user): deleting the folder deletes the SETTING, not the background form. The form is
+	// DERIVED from `rotation.on` (wallpaperFormOf), so switching that off here dropped the row back
+	// to 固定图片 · 图片链接 the moment the last folder went — the one screen the user needs in
+	// order to point the slideshow at the next folder.
+	const showing = r.url();
+	r.adv.clearRotationFolder();
+	assert.equal(r.h.localStorage.getItem(FOLDER_KEY), null, 'the folder setting goes away');
+	assert.equal(r.cfg().on, 1, 'the form the user picked survives the folder being deleted');
+	const alertsBefore = r.alerts.length;
+	await r.adv.rotateNow();
+	assert.equal(r.url(), showing, '切换到下一张 has nothing to advance to, so the picture stays');
+	assert.deepEqual(r.alerts.slice(alertsBefore), ['bg2.rotationFolderUnset'], 'and it says why instead of doing nothing');
+	assert.deepEqual(await r.adv.setRotation(true), { ok: false, reason: 'bg2.rotationFolderUnset' }, 're-arming is refused for the same reason');
+	assert.equal(r.cfg().on, 1, 'a refusal is not a quiet off: the form stays on 图片轮播');
+	// Restore the precondition the rest of the case needs: the folder is saved again.
+	r.h.localStorage.setItem(FOLDER_KEY, host.photos);
 	// Clearing the wallpaper: schedule off, phase reset, folder and list kept (T3).
 	r.adv.clearAll();
 	assert.equal(r.cfg().on, 0);

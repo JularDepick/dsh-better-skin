@@ -53,7 +53,40 @@ const BUDGETS = [
 	// compact tier's restacking rows) took the bundle from 526 KB to 567 KB. The step is the same
 	// 32 KiB one as the three raises above; the file stays unminified because it is the audit
 	// surface. 567 KB used, the rest is headroom.
-	{ rel: 'lib/client.js', ceiling: 576 * 1024, reason: 'browser half; one combo-served file by host design' },
+	// 576 -> 592 KiB on purpose: the folder picker (W12). The design asks for a dialog, not a typed
+	// path, and the host's native chooser does not exist on a headless box — so the panel that walks
+	// the browse capability is part of the browser half now, together with the path list and, in each
+	// of the 8 dictionaries, 11 new keys and one rewritten statement. Half a step, chosen because
+	// this change is smaller than the one above it. 580 KB used, the rest is headroom.
+	// 592 -> 600 KiB on purpose, 11.4.0, and said out loud because 11.3.0 promised this would not
+	// happen quietly: the factory-reset row costs 9,474 B — 1,976 B of it in the four eight-language keys,
+	// 2,998 B of code (the four buckets, the field-level rotation reset, the seven row stores it has
+	// to re-sync) and the rest the audit comments that name WHICH keys a reset may not touch. The
+	// alternative was to delete that copy, which is the one part of this feature a reader cannot
+	// recover from the code. Half a step (8 KiB), taken with the size of THIS feature and not as a
+	// general allowance: the next raise needs its own argument, and the slimming round this one
+	// defers is a standing debt with a number attached, not a line to forget. 610,182 B used.
+	// The pre-release review round then spent what was left, WITHOUT a second raise: +4,204 B over two
+	// rounds for the rotation write's gates, the parked segment and its three settled-exit flushes,
+	// the ordering guard, the retire at the reset head, the readable name in the notice and the
+	// two-phase try/catch — minus the prose I wrote in round one and then had to compress (the
+	// second round netted +73 B only because three of my own comments got shorter), and the
+	// `textAlign` line that was out of scope and went back out. 614,386 B used, 14 B of headroom:
+	// the ceiling is now FULL to within a line of comment, so the slimming round is a PRECONDITION
+	// for the next change to this file, not a note in a list.
+	// 600 -> 608 KiB on purpose, 11.4.1, decided by the maintainer rather than forced by a merge:
+	// PR #135 (fold the per-surface opacity, keep the blur handle) costs 1,821 B, and the question
+	// asked was "does this make the project better", not "does it fit". So the ceiling goes back to
+	// what it was declared to be — a number watched for the combo-served download, not a veto on
+	// good work. 616,207 B used, 6,385 B headroom. The slimming round stays in the debt list, but it
+	// is no longer a precondition: do not read this line as permission to be careless with bytes, and
+	// do not use a full ceiling to reject a contribution either.
+	// 608 -> 624 KiB on purpose, 12.18.0: the 正文颜色 row (GitCode issue #9) — a colour well, a
+	// hex box and three buttons, the preview/apply override layer behind them, 5 keys in each of
+	// the 8 dictionaries and the new row's tests — took the bundle from 621,461 B to 631,957 B
+	// (+10,496 B). One 16 KiB step for one user-facing feature, the same way the steps above were
+	// argued; the file stays unminified (the audit surface). The slimming debt is still open.
+	{ rel: 'lib/client.js', ceiling: 624 * 1024, reason: 'browser half; one combo-served file by host design' },
 	{ rel: 'lib/index.js', ceiling: 40 * 1024, reason: 'host half' }
 ];
 

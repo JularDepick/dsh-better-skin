@@ -286,6 +286,7 @@ function controls(nodes) {
  * @param opts.t     translator override; defaults to the identity, so cases assert on KEYS
  * @param opts.hookInitials  `{ 'Component#index': value }` — pin a `useState` cell, so a case can
  *                    render "the card that is focused" without a click
+ * @param opts.foldsClosed  render every `Fold` closed, as a fresh page opens it (default: open)
  * @param opts.matchMedia  `(query) => boolean` — the engine's answer per media query, which is how a
  *                    case renders the wide and the compact tier of the SAME component
  * @param opts.noMatchMedia  delete `window.matchMedia` outright: a DOM that cannot answer a query
@@ -297,9 +298,16 @@ function buildSettingsPage(opts) {
 	const hookCalls = [];
 	const effects = [];
 	const hookKeys = [];
-	const render = { initials: options.hookInitials || null, calls: hookCalls, effects, hookKeys };
+	// Every `Fold` renders OPEN unless a case asks for the shipped closed state (`foldsClosed`): the
+	// cases below assert on the controls a fold owns, and a closed fold would hide all of them.
+	const initials = Object.assign(options.foldsClosed === true ? {} : { 'Fold#0': true }, options.hookInitials || {});
+	const render = { initials, calls: hookCalls, effects, hookKeys };
 	const created = [];
 	const registrations = [];
+	// Which inject() call each registration came out of. The old fixture ignored the
+	// slot name and executed EVERY factory, so a bundle registering the icon under a
+	// different seat still passed the icon test (adversarial review N-04).
+	let currentInject = null;
 	const dictionaries = [];
 	const translator = typeof options.t === 'function' ? options.t : (key) => key;
 
@@ -318,7 +326,10 @@ function buildSettingsPage(opts) {
 			overrideTokens() { return () => {}; }
 		},
 		slots: {
-			inject(_name, factory) { factory(); },
+			inject(name, factory) {
+				currentInject = name;
+				try { return factory(); } finally { currentInject = null; }
+			},
 			/**
 			 * The host calls `register(descriptor, Component)`. The OTHER sandboxes drop the component;
 			 * keeping it — together with the store state the host would bind and the action bag
@@ -338,7 +349,7 @@ function buildSettingsPage(opts) {
 				} else if (typeof desc.inject === 'function') {
 					actions = desc.inject({}) || {};
 				}
-				registrations.push({ desc, Component, state, actions });
+				registrations.push({ desc, Component, state, actions, viaInject: currentInject });
 				return {};
 			}
 		},
